@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyTorch checkpoints and large binaries
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.tar.gz
+checkpoints/
+
+# Virtual Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Output artifacts
+results/*.csv
+results/*.json
+results/*.pdf
+results/*.png
+!results/.gitkeep
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
