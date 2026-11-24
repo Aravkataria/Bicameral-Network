@@ -1,0 +1,5 @@
+firewall_state,lambda_leak,chamber1_fluency_ppl,auditor_auroc,representation_drift
+Strict Callosal Firewall (Detached),0.0,18.42,0.818,0.0
+Low Leak Permeability,0.25,24.15,0.784,0.18
+Moderate Leak Permeability,0.5,38.6,0.721,0.41
+Fully Leaky Firewall (Uninsulated),1.0,74.2,0.638,0.89

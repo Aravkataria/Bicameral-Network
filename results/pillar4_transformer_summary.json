@@ -1,0 +1,82 @@
+{
+  "pillar": "Pillar 4: Attentional Transformer (Language & Reasoning)",
+  "backbone": "HuggingFaceTB/SmolLM-135M",
+  "dataset": "SQuAD Closed-Book QA",
+  "hardware": "cuda",
+  "timestamp": "2026-11-24T11:44:55Z",
+  "comparative_vram_savings_pct": -32.68,
+  "models": {
+    "Monolithic Prompted Self-Eval": {
+      "model_name": "Monolithic Prompted Self-Eval",
+      "total_parameters": 134679233,
+      "trainable_parameters": 134679233,
+      "gpu_peak_vram_mb": 1672,
+      "train_time_sec": 165.91,
+      "inference_latency_ms": 125.64,
+      "audit": {
+        "accuracy_pct": 52.67,
+        "auroc": 0.6084,
+        "auroc_95ci": [
+          0.5441,
+          0.6683
+        ],
+        "ece": 0.0236,
+        "brier": 0.2486
+      }
+    },
+    "Linear Probing (SAPLMA)": {
+      "model_name": "Linear Probing (SAPLMA)",
+      "total_parameters": 134515585,
+      "trainable_parameters": 577,
+      "gpu_peak_vram_mb": 1103,
+      "train_time_sec": 65.44,
+      "inference_latency_ms": 124.84,
+      "audit": {
+        "accuracy_pct": 50.0,
+        "auroc": 0.5,
+        "auroc_95ci": [
+          0.5,
+          0.5
+        ],
+        "ece": 0.5,
+        "brier": 0.5
+      }
+    },
+    "Dual-Model External Critic": {
+      "model_name": "Dual-Model External Critic",
+      "total_parameters": 269194241,
+      "trainable_parameters": 134679233,
+      "gpu_peak_vram_mb": 2537,
+      "train_time_sec": 206.38,
+      "inference_latency_ms": 229.45,
+      "audit": {
+        "accuracy_pct": 58.67,
+        "auroc": 0.6311,
+        "auroc_95ci": [
+          0.5691,
+          0.6915
+        ],
+        "ece": 0.0615,
+        "brier": 0.241
+      }
+    },
+    "Bicameral-LM (Ours)": {
+      "model_name": "Bicameral-LM (Ours)",
+      "total_parameters": 187781249,
+      "trainable_parameters": 134679809,
+      "gpu_peak_vram_mb": 3366,
+      "train_time_sec": 139.85,
+      "inference_latency_ms": 92.89,
+      "audit": {
+        "accuracy_pct": 85.0,
+        "auroc": 0.9045,
+        "auroc_95ci": [
+          0.8661,
+          0.9396
+        ],
+        "ece": 0.0713,
+        "brier": 0.124
+      }
+    }
+  }
+}

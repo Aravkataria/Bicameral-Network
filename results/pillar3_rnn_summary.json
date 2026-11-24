@@ -1,0 +1,121 @@
+{
+  "pillar": "Pillar 3: Sequential RNN (Time-Series)",
+  "dataset": "Lorenz Attractor Continuous Chaotic ODE",
+  "hardware": "cuda",
+  "timestamp": "2026-11-24T11:16:29Z",
+  "config": {
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.001,
+    "alpha": 0.5,
+    "n_steps": 10000,
+    "dt": 0.01,
+    "seq_len": 25,
+    "horizon": 5,
+    "anomaly_prob": 0.3,
+    "seed": 42
+  },
+  "comparative_deltas": {
+    "delta_mse_pct": -0.8552,
+    "delta_auroc": 0.0115,
+    "delta_ece_pct": 30.31
+  },
+  "models": {
+    "Monolithic Baseline (H=64, L=4)": {
+      "model_name": "Monolithic Baseline (H=64, L=4)",
+      "parameters": {
+        "total": 90342,
+        "chamber_1": 88069,
+        "chamber_2": 2273,
+        "trunk": 87744
+      },
+      "train_time_sec": 32.14,
+      "inference_latency_ms": 0.5794,
+      "forecasting": {
+        "mse": 0.550488,
+        "rmse": 0.741949,
+        "mae": 0.642921,
+        "r2": 0.649203
+      },
+      "audit": {
+        "auroc": 0.475464,
+        "auroc_95ci": [
+          0.4444,
+          0.5046
+        ],
+        "ece": 0.02247,
+        "brier": 0.209352
+      },
+      "firewall": {
+        "passed": false,
+        "max_chamber1_grad": 0.003521135775372386,
+        "chamber1_grad_norm": 0.0556247732717822,
+        "chamber2_grad_norm": 0.2273027369912014
+      }
+    },
+    "Bicameral (Iso-Width, H=64, L=2+2)": {
+      "model_name": "Bicameral (Iso-Width, H=64, L=2+2)",
+      "parameters": {
+        "total": 78246,
+        "chamber_1": 38149,
+        "chamber_2": 40097,
+        "trunk": 0
+      },
+      "train_time_sec": 34.57,
+      "inference_latency_ms": 1.8638,
+      "forecasting": {
+        "mse": 0.544258,
+        "rmse": 0.737738,
+        "mae": 0.638879,
+        "r2": 0.653173
+      },
+      "audit": {
+        "auroc": 0.484598,
+        "auroc_95ci": [
+          0.4546,
+          0.5141
+        ],
+        "ece": 0.018857,
+        "brier": 0.208416
+      },
+      "firewall": {
+        "passed": true,
+        "max_chamber1_grad": 0.0,
+        "chamber1_grad_norm": 0.0,
+        "chamber2_grad_norm": 0.14309904394405482
+      }
+    },
+    "Bicameral (Width-Matched, H=69, L=2+2)": {
+      "model_name": "Bicameral (Width-Matched, H=69, L=2+2)",
+      "parameters": {
+        "total": 90551,
+        "chamber_1": 44234,
+        "chamber_2": 46317,
+        "trunk": 0
+      },
+      "train_time_sec": 46.51,
+      "inference_latency_ms": 1.788,
+      "forecasting": {
+        "mse": 0.54578,
+        "rmse": 0.738769,
+        "mae": 0.634654,
+        "r2": 0.652203
+      },
+      "audit": {
+        "auroc": 0.486996,
+        "auroc_95ci": [
+          0.459,
+          0.5176
+        ],
+        "ece": 0.02928,
+        "brier": 0.208677
+      },
+      "firewall": {
+        "passed": true,
+        "max_chamber1_grad": 0.0,
+        "chamber1_grad_norm": 0.0,
+        "chamber2_grad_norm": 0.10235001050668677
+      }
+    }
+  }
+}

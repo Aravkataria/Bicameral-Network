@@ -1,0 +1,4 @@
+model_name,total_params,chamber_1_params,chamber_2_params,psnr_db,mse,mae,audit_auroc,audit_auroc_ci_low,audit_auroc_ci_high,audit_ece,audit_brier,firewall_passed,max_grad_leak,train_time_sec,latency_ms_per_sample
+Monolithic Baseline (C=64),134180,114819,19361,27.5901,0.001742,0.029366,1.0,1.0,1.0,4e-06,0.0,False,0.0002360898070037365,1042.01,2.4547
+"Bicameral (Iso-Channel, C=64)",81476,40707,40769,28.2298,0.001503,0.025671,1.0,1.0,1.0,3.4e-05,0.0,True,0.0,956.56,2.2854
+"Bicameral (Width-Matched, C=83)",134049,66984,67065,28.2922,0.001482,0.02555,1.0,1.0,1.0,6.3e-05,0.0,True,0.0,1131.93,2.3368

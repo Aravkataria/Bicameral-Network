@@ -1,0 +1,96 @@
+{
+  "pillar_1_mlp": {
+    "pillar": "Dense MLP (Numbers)",
+    "monolithic_mse": 1.0996999740600586,
+    "monolithic_auroc": 0.7169,
+    "monolithic_ece": 0.0533,
+    "bicameral_mse": 1.0161000490188599,
+    "bicameral_auroc": 0.762,
+    "bicameral_ece": 0.0409,
+    "delta_mse_pct": -7.6,
+    "delta_auroc": 0.0451
+  },
+  "pillar_2_cnn": {
+    "pillar": "Spatial CNN (Vision)",
+    "dataset": "CIFAR-10",
+    "monolithic_psnr_db": 27.5901,
+    "monolithic_auroc": 1.0,
+    "monolithic_ece": 4e-06,
+    "bicameral_psnr_db": 28.2922,
+    "bicameral_auroc": 1.0,
+    "bicameral_ece": 6.3e-05,
+    "delta_psnr_db": 0.7021,
+    "delta_auroc": 0.0
+  },
+  "pillar_3_rnn": {
+    "pillar": "Sequential RNN (Time-Series)",
+    "dataset": "Lorenz Attractor Continuous Chaotic ODE",
+    "monolithic_mse": 0.550488,
+    "monolithic_auroc": 0.475464,
+    "monolithic_ece": 0.02247,
+    "bicameral_mse": 0.54578,
+    "bicameral_auroc": 0.486996,
+    "bicameral_ece": 0.02928,
+    "delta_mse_pct": -0.8552,
+    "delta_auroc": 0.0115
+  },
+  "pillar_4_transformer": {
+    "pillar": "Attentional Transformer (Language & Reasoning)",
+    "backbone": "SmolLM-135M",
+    "dataset": "SQuAD QA",
+    "baselines": {
+      "Monolithic_Prompted_Self_Eval": {
+        "accuracy_pct": 52.67,
+        "auroc": 0.6084,
+        "auroc_95ci": [
+          0.5441,
+          0.6683
+        ],
+        "ece": 0.0236,
+        "brier_score": 0.2486,
+        "param_overhead": "0% (Shared Trunk)",
+        "memory_vram_mb": 1672
+      },
+      "Linear_Probing_SAPLMA": {
+        "accuracy_pct": 50.0,
+        "auroc": 0.5,
+        "auroc_95ci": [
+          0.5,
+          0.5
+        ],
+        "ece": 0.5,
+        "brier_score": 0.5,
+        "param_overhead": "<0.01% (Linear Probe)",
+        "memory_vram_mb": 1103
+      },
+      "Dual_Model_External_Critic": {
+        "accuracy_pct": 58.67,
+        "auroc": 0.6311,
+        "auroc_95ci": [
+          0.5691,
+          0.6915
+        ],
+        "ece": 0.0615,
+        "brier_score": 0.241,
+        "param_overhead": "100% (2x Models)",
+        "memory_vram_mb": 2537
+      },
+      "Bicameral_LM_Ours": {
+        "accuracy_pct": 85.0,
+        "auroc": 0.9045,
+        "auroc_95ci": [
+          0.8661,
+          0.9396
+        ],
+        "ece": 0.0713,
+        "brier_score": 0.124,
+        "param_overhead": "<0.3% (Audit Head)",
+        "memory_vram_mb": 3366
+      }
+    }
+  },
+  "hardware": {
+    "device": "cpu",
+    "gpu_name": "CPU"
+  }
+}

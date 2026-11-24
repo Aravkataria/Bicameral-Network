@@ -1,0 +1,118 @@
+{
+  "pillar": "Pillar 2: Spatial CNN (Vision)",
+  "dataset": "CIFAR-10",
+  "hardware": "cuda",
+  "timestamp": "2026-11-24T11:04:25Z",
+  "config": {
+    "epochs": 20,
+    "batch_size": 128,
+    "lr": 0.001,
+    "alpha": 0.5,
+    "noise_std": 0.15,
+    "noise_prob": 0.5,
+    "seed": 42
+  },
+  "comparative_deltas": {
+    "delta_psnr_db": 0.7021,
+    "delta_auroc": 0.0,
+    "delta_ece_pct": 1475.0
+  },
+  "models": {
+    "Monolithic Baseline (C=64)": {
+      "model_name": "Monolithic Baseline (C=64)",
+      "parameters": {
+        "total": 134180,
+        "chamber_1": 114819,
+        "chamber_2": 19361,
+        "trunk": 113088
+      },
+      "train_time_sec": 1042.01,
+      "inference_latency_ms": 2.4547,
+      "reconstruction": {
+        "mse": 0.001742,
+        "rmse": 0.041735,
+        "mae": 0.029366,
+        "psnr_db": 27.5901
+      },
+      "audit": {
+        "auroc": 1.0,
+        "auroc_95ci": [
+          1.0,
+          1.0
+        ],
+        "ece": 4e-06,
+        "brier": 0.0
+      },
+      "firewall": {
+        "passed": false,
+        "max_chamber1_grad": 0.0002360898070037365,
+        "chamber1_grad_norm": 0.0014710734295823398,
+        "chamber2_grad_norm": 7.936578427967477e-05
+      }
+    },
+    "Bicameral (Iso-Channel, C=64)": {
+      "model_name": "Bicameral (Iso-Channel, C=64)",
+      "parameters": {
+        "total": 81476,
+        "chamber_1": 40707,
+        "chamber_2": 40769,
+        "trunk": 0
+      },
+      "train_time_sec": 956.56,
+      "inference_latency_ms": 2.2854,
+      "reconstruction": {
+        "mse": 0.001503,
+        "rmse": 0.038771,
+        "mae": 0.025671,
+        "psnr_db": 28.2298
+      },
+      "audit": {
+        "auroc": 1.0,
+        "auroc_95ci": [
+          1.0,
+          1.0
+        ],
+        "ece": 3.4e-05,
+        "brier": 0.0
+      },
+      "firewall": {
+        "passed": true,
+        "max_chamber1_grad": 0.0,
+        "chamber1_grad_norm": 0.0,
+        "chamber2_grad_norm": 0.042885266687302984
+      }
+    },
+    "Bicameral (Width-Matched, C=83)": {
+      "model_name": "Bicameral (Width-Matched, C=83)",
+      "parameters": {
+        "total": 134049,
+        "chamber_1": 66984,
+        "chamber_2": 67065,
+        "trunk": 0
+      },
+      "train_time_sec": 1131.93,
+      "inference_latency_ms": 2.3368,
+      "reconstruction": {
+        "mse": 0.001482,
+        "rmse": 0.038494,
+        "mae": 0.02555,
+        "psnr_db": 28.2922
+      },
+      "audit": {
+        "auroc": 1.0,
+        "auroc_95ci": [
+          1.0,
+          1.0
+        ],
+        "ece": 6.3e-05,
+        "brier": 0.0
+      },
+      "firewall": {
+        "passed": true,
+        "max_chamber1_grad": 0.0,
+        "chamber1_grad_norm": 0.0,
+        "chamber2_grad_norm": 0.007795293648765196
+      }
+    }
+  }
+}
