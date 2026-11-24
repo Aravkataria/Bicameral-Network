@@ -131,7 +131,9 @@ def verify_gradient_firewall(
             if id(p) not in ch1_set and p.requires_grad
         ]
 
-    # 3. Clean gradient state before verification
+    # 3. Clean gradient state before verification and ensure training mode for cuDNN backward
+    was_training = model.training
+    model.train()
     model.zero_grad(set_to_none=True)
 
     # 4. Forward pass
@@ -173,6 +175,7 @@ def verify_gradient_firewall(
     # 6. Backward pass on audit loss ONLY
     if not loss.requires_grad:
         # Chamber 2 is completely disconnected or frozen
+        model.train(was_training)
         return {
             "firewall_passed": False,
             "ch1_max_grad": 0.0,
@@ -214,6 +217,8 @@ def verify_gradient_firewall(
     ch2_grad_norm = math.sqrt(ch2_grad_norm_sq)
 
     firewall_passed = bool((ch1_max_grad <= tolerance) and ch2_active)
+
+    model.train(was_training)
 
     return {
         "firewall_passed": firewall_passed,
