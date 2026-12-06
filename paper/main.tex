@@ -1,253 +1,256 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[10pt]{article}
+
+% Official TMLR Style Package (JmlrOrg/tmlr-style-file)
+% Default: Anonymous submission for double-blind TMLR review
+\usepackage{tmlr}
+% For arXiv / non-anonymous preprint, uncomment:
+%\usepackage[preprint]{tmlr}
+% For final accepted camera-ready, uncomment:
+%\usepackage[accepted]{tmlr}
+
+% Optional standard deep learning notation
+\input{math_commands.tex}
 
 \usepackage[utf8]{inputenc}
-\usepackage[margin=1.0in]{geometry}
 \usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\graphicspath{{./}{figures/}}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{cite}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 \usepackage{url}
-\usepackage{sectsty}
 \usepackage{placeins}
 
 \hypersetup{
     colorlinks=true,
     linkcolor=blue!70!black,
     citecolor=green!50!black,
-    urlcolor=blue!70!black
+    urlcolor=blue!70!black,
+    pdftitle={Bicameral Networks: Hemispheric Depth Lateralization Across Four Neural Architectures},
+    pdfauthor={Anonymous},
+    pdfcreator={LaTeX},
+    pdfproducer={LaTeX}
 }
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
 
-\title{\textbf{\LARGE Bicameral Networks: Hemispheric Depth Lateralization\\Across the Deep Learning Canon}}
+\title{Bicameral Networks: Hemispheric Depth Lateralization Across Four Neural Architectures}
 
-\author{
-  \textbf{\large Arav Kataria}\thanks{Correspondence to: \texttt{aravkataria2009@gmail.com}. Source code, replication benchmarks, and models: \url{https://github.com/Aravkataria/Bicameral-Networks}.} \\
-  Independent Researcher
-}
+\author{\name Arav Kataria \email aravkataria2009@gmail.com \\
+      \addr Independent Researcher}
 
-\date{\today}
+\def\month{12}
+\def\year{2026}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Throughout deep learning history, housing a \emph{Producer} and an \emph{Internal Judge} (e.g., Actor-Critic in reinforcement learning, Generator-Discriminator in GANs, or Drafter-Verifier in speculative decoding) has universally required two separate neural networks, doubling parameter counts and memory footprints. When implemented within a single monolithic network, backpropagating joint generative and evaluative losses precipitates catastrophic representational interference: the model falls into an epistemic echo chamber wherein the judge merely reinforces the generator's systematic biases. In this work, we introduce \textbf{Bicameral Networks}: an architectural framework that bifurcates the physical depth of a single neural network into a generative synthesis trunk (Chamber~1) and an auditing trunk (Chamber~2), separated by a detached \textbf{Digital Corpus Callosum Firewall} ($\nabla_{\theta_{\text{audit}}} \mathcal{L}_{\text{gen}} \equiv \mathbf{0}$). Across the four canonical pillars of deep learning---Dense MLPs (numbers/tabular), Spatial CNNs (vision), Sequential RNNs (time-series), and Attentional Transformers (language)---we systematically trace the boundary conditions of functional lateralization. Our empirical findings establish a universal law: on simple, single-objective tasks (Pillar 1), lateralization acts as an unneeded constraint, imposing slight capacity friction ($+4.5\%$ MSE on California Housing); however, on dual-objective tasks requiring simultaneous synthesis and validation, lateralization eliminates gradient interference, boosting image reconstruction ($+0.70$ dB PSNR and $-14.9\%$ MSE on CIFAR-10), stabilizing chaotic forecasts ($-0.86\%$ forecast MSE on Lorenz ODE), and enabling single-pass factual self-verification in language models ($85.0\%$ accuracy, $0.9045$ AUROC on SQuAD) with \textbf{zero added parameters} and \textbf{$2.5\times$ faster execution} relative to dual-model external critics.
+Equipping neural systems with both a \emph{Producer} and an \emph{Internal Auditor} (e.g., Actor-Critic, Generator-Discriminator, or Drafter-Verifier) typically requires two separate models, doubling parameter footprints. Conversely, training both roles jointly inside a single shared monolithic trunk can induce destructive gradient interference and representation drift. We investigate \textbf{Bicameral Networks}, an architectural paradigm that partitions a single neural network into a Producer chamber (Chamber~1) and an Auditor chamber (Chamber~2) separated by a \textbf{Digital Corpus Callosum Firewall} ($\mathcal{C}(h) = \text{stop\_gradient}(h)$), enforcing $\nabla_{\theta_1}\mathcal{L}_{\text{audit}} \equiv \mathbf{0}$. Across four canonical model families---Dense MLPs (California Housing), Spatial CNNs (CIFAR-10), Sequential GRUs (Lorenz RK4 ODE), and Attentional Transformers (SmolLM-135M on SQuAD)---we characterize both the benefits and the boundary conditions of depth lateralization. When the two objectives cooperate or capacity is depth-limited (Dense MLP and Lorenz GRU), halving Chamber~1 depth incurs modest primary-task capacity friction ($+1.57\%$ to $+10.20\%$ MSE). Under competing visual denoising and artifact-detection losses (CIFAR-10 CNN), gradient isolation prevents filter distortion and improves reconstruction by $+0.70$~dB PSNR ($-14.9\%$ MSE). On SQuAD contrastive factual auditing with SmolLM-135M, a single-backbone $15/15$ Bicameral-LM ($134.7\text{M}$ parameters) achieves $77.5\%$ verification accuracy and $0.8651$ AUROC ($95\%$ CI $[0.8269, 0.8961]$) with low calibration error ($\text{ECE} = 0.0622$), substantially outperforming monolithic self-evaluation ($58.5\%$ accuracy, $0.6358$ AUROC) and normalized linear probing ($66.8\%$ accuracy, $0.7754$ AUROC), while approaching a $2\times$-larger Dual-Model External Critic ($269.2\text{M}$ parameters, $83.5\%$ accuracy, $0.9019$ AUROC, $\text{ECE} = 0.1330$) with $50.0\%$ fewer parameters and $30.4\%$ lower inference peak VRAM ($624$~MB vs.\ $896$~MB). We also transparently document the perplexity cost of truncating a pretrained 30-layer language backbone at intermediate depths.
 \end{abstract}
 
 \section{Introduction}
-Modern artificial intelligence architectures are predominantly monolithic: all layers backpropagate gradients from a unified loss function. However, complex cognition in biological systems rarely relies on undifferentiated neural substrates. In mammalian neurobiology, functional lateralization---the division of cognitive labor between the cerebral hemispheres connected via the corpus callosum---evolved precisely to prevent representational interference between conflicting behavioral modes \cite{sperry1968hemisphere,gazzaniga2000cerebral,jaynes1976origin}.
+Standard deep neural architectures are trained monolithically: parameters throughout the network receive gradients from every active loss term. When a single model must perform both \emph{production} (generating or reconstructing candidate outputs) and \emph{auditing} (evaluating correctness or perceptual integrity), joint backpropagation can create conflicting optimization pressures \citep{yu2020gradient,sener2018multi}. In language models, shared representations have been shown to hinder reliable self-correction \citep{huang2024large}.
 
-In artificial neural networks, tasks often require two fundamentally asymmetric cognitive operations:
-\begin{enumerate}
-    \item \textbf{Production (Synthesis):} Generating candidate solutions, autoregressively sampling tokens, reconstructing sensory inputs, or predicting future state trajectories.
-    \item \textbf{Auditing (Verification):} Evaluating whether the candidate is factually correct, detecting perceptual artifacts, or flagging anomalous dynamic divergence.
-\end{enumerate}
-
-To date, deep learning practitioners have resolved this tension by instantiating \textbf{two separate models}---such as separate Generator and Discriminator networks in GANs \cite{goodfellow2014generative}, separate Actor and Critic networks in reinforcement learning, or separate target LLM judges in alignment pipelines \cite{huang2024large}. While effective, dual-model systems double memory footprints, increase serving latency, and prevent parameter reuse. Conversely, when both tasks are collapsed into a single monolithic network, joint backpropagation triggers severe gradient conflicts: gradients from the evaluative loss corrupt the feature representations required for generative exploration, producing the well-documented \emph{epistemic echo chamber} \cite{huang2024large,yu2020gradient}.
-
-In this paper, we propose \textbf{Bicameral Networks}, an architectural paradigm that achieves producer-auditor coupling within a single neural network's depth dimension. By partitioning a single backbone at depth $L_{\text{split}}$ and inserting a one-way backward gradient barrier---the \textbf{Digital Corpus Callosum} ($\nabla_{\theta_{\text{audit}}} \mathcal{L}_{\text{gen}} \equiv \mathbf{0}$)---a single model performs both open-ended synthesis and discriminative self-auditing within a single memory footprint.
+Practitioners commonly resolve this conflict by instantiating \textbf{two separate models}---such as Generator and Discriminator networks in GANs \citep{goodfellow2014generative} or an external LLM critic alongside a base generator---at the cost of $2\times$ parameter counts and higher memory footprints. Inspired by functional lateralization across cerebral hemispheres linked via the corpus callosum \citep{sperry1968hemisphere,gazzaniga2000cerebral,jaynes1976origin}, we study \textbf{Bicameral Networks}: partitioning a single architecture's depth into a Producer (Chamber~1) and an Auditor (Chamber~2) linked by a one-way gradient barrier.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.95\textwidth]{fig1_4pillars_architecture.pdf}
-\caption{\textbf{The Bicameral Network Architecture Across the Deep Learning Canon.} \emph{Left:} Traditional monolithic multi-task networks suffer from cross-task gradient interference $\langle \mathbf{g}_1, \mathbf{g}_2 \rangle < 0$, precipitating epistemic echo chambers. \emph{Right:} Bicameral Depth Lateralization partitions a single network into Chamber~1 (Producer) and Chamber~2 (Auditor) separated by the Digital Corpus Callosum firewall ($\nabla_{\theta_{\text{audit}}} \mathcal{L}_{\text{gen}} \equiv \mathbf{0}$), achieving calibrated self-verification with zero parameter overhead.}
+\caption{\textbf{Bicameral Depth Lateralization Across Four Architectures.} \emph{Left:} Monolithic multi-task trunks share backpropagation across both objectives ($\langle \mathbf{g}_1, \mathbf{g}_2 \rangle < 0$ under conflict). \emph{Right:} Bicameral Lateralization separates Chamber~1 (Producer) and Chamber~2 (Auditor) with a \texttt{stop\_gradient} Callosal Firewall ($\nabla_{\theta_1}\mathcal{L}_{\text{audit}} \equiv \mathbf{0}$).}
 \label{fig:architecture}
 \end{figure}
 
-\subsection{Core Contributions}
+\subsection{Contributions}
 \begin{itemize}
-    \item \textbf{Universal Deep Learning Canon Evaluation:} We implement and benchmark depth lateralization across the four foundational neural archetypes: Dense MLPs (vectors/tabular), Spatial CNNs (grids/vision), Sequential RNNs (time-series), and Attentional Transformers (language).
-    \item \textbf{The Lateralization Boundary Law:} We establish that depth lateralization is not a free lunch: on simple single-goal regression (Pillar 1), it induces slight capacity friction ($+4.5\%$). However, on dual-objective tasks (Pillars 2--4), lateralization eliminates gradient conflict, yielding consistent gains across vision ($+0.70$ dB PSNR, $-14.9\%$ MSE), time-series ($-0.86\%$ forecast MSE), and language ($85.0\%$ verification accuracy, $0.9045$ AUROC).
-    \item \textbf{Mathematical Characterization of the Callosal Firewall:} We formalize why backward graph detachment strictly eliminates cross-task gradient projection without destroying representation reuse.
-    \item \textbf{Resource Efficiency:} In large language models, Bicameral-LM achieves state-of-the-art verification ($85.0\%$ accuracy vs. $58.7\%$ for dual-model critic) with zero parameter overhead while executing $2.5\times$ faster than dual-model critic systems.
+    \item \textbf{Cross-Architecture Empirical Evaluation:} We implement and test the Callosal Firewall across Dense MLPs, Spatial CNNs, Sequential GRUs, and Attentional Transformers on real datasets (California Housing, CIFAR-10, Lorenz RK4 ODE, and SQuAD) under matched parameter budgets.
+    \item \textbf{Boundary Conditions of Lateralization:} We show empirically that lateralization is not universally beneficial: on cooperative or depth-sensitive tasks (Dense MLP, Lorenz GRU), splitting depth induces capacity friction ($+1.57\%$ and $+10.20\%$ MSE), whereas on conflicting objectives (CIFAR-10 CNN denoising vs.\ artifact auditing, SmolLM-135M QA vs.\ factual verification), gradient isolation yields clear gains ($+0.70$~dB PSNR; $+0.2293$ AUROC over monolithic self-evaluation).
+    \item \textbf{Unified Single-Backbone Transformer Auditing:} By forwarding detached intermediate Layer-15 activations directly into Layers 15--29 without duplicating a frozen reference trunk, Bicameral-LM retains $134.7\text{M}$ total parameters ($50.0\%$ fewer than a $269.2\text{M}$ Dual-Model Critic) and $30.4\%$ lower inference peak VRAM ($624$~MB vs.\ $896$~MB).
+    \item \textbf{Explicit Trade-off \& Limitation Analysis:} We measure generative perplexity across split depths ($24/6$ through $6/24$) and firewall leak rates ($\lambda \in [0, 1]$), candidly reporting the generation perplexity penalty incurred when attaching a pretrained Layer-30 LM head to intermediate layers.
 \end{itemize}
 
 \section{The Bicameral Network Framework}
 
-\subsection{Mathematical Formulation}
-Consider a deep neural network parameterized by $L$ sequential layers with total parameters $\Theta = \{\theta_1, \theta_2, \dots, \theta_L\}$. Let $x \in \mathcal{X}$ denote an input tensor. 
+\subsection{Gradient Interference in Monolithic Multi-Task Networks}
+Consider a network with parameters $\Theta = \{\theta_1, \dots, \theta_L\}$ trained under a joint Producer and Auditor loss:
+\begin{equation}
+\mathcal{L}_{\text{total}}(\Theta) = \mathcal{L}_{\text{gen}}(y, \hat{y}) + \alpha\,\mathcal{L}_{\text{audit}}(s^*, s),
+\end{equation}
+where $\hat{y}$ is the generative/predictive output and $s \in [0, 1]$ is the audit score. For any shared layer parameter $\theta_l$, the update is $\nabla_{\theta_l}\mathcal{L}_{\text{total}} = \nabla_{\theta_l}\mathcal{L}_{\text{gen}} + \alpha\,\nabla_{\theta_l}\mathcal{L}_{\text{audit}}$. Whenever the two objectives require conflicting features ($\langle \nabla_{\theta_l}\mathcal{L}_{\text{gen}}, \nabla_{\theta_l}\mathcal{L}_{\text{audit}} \rangle < 0$), shared layers suffer negative transfer \citep{yu2020gradient,sener2018multi}.
 
-In a standard monolithic architecture, the network maps input $x$ to latent representation $h_L = f_\Theta(x)$, which branches into a generative head producing candidate $\hat{y} = g_{\text{gen}}(h_L)$ and an evaluative head producing scalar audit score $s = g_{\text{audit}}(h_L, \hat{y})$. Under joint empirical risk minimization:
+\subsection{Digital Corpus Callosum Firewall}
+Bicameral Networks partition parameters into Chamber~1 ($\theta_1$, Producer) and Chamber~2 ($\theta_2$, Auditor) separated by the Digital Corpus Callosum operator $\mathcal{C}$:
 \begin{equation}
-\mathcal{L}_{\text{total}}(\Theta) = \mathcal{L}_{\text{gen}}(y, \hat{y}) + \lambda \mathcal{L}_{\text{audit}}(s^*, s)
+\mathcal{C}(h; \lambda_{\text{leak}}) =
+\begin{cases}
+\text{stop\_gradient}(h), & \text{if } \lambda_{\text{leak}} = 0 \text{ (strict firewall)}, \\
+\lambda_{\text{leak}} h + (1 - \lambda_{\text{leak}})\,\text{stop\_gradient}(h), & \text{if } \lambda_{\text{leak}} \in (0, 1].
+\end{cases}
 \end{equation}
-The gradient update for any layer parameter $\theta_l$ is given by:
-\begin{equation}
-\nabla_{\theta_l} \mathcal{L}_{\text{total}} = \nabla_{\theta_l} \mathcal{L}_{\text{gen}} + \lambda \nabla_{\theta_l} \mathcal{L}_{\text{audit}}
-\end{equation}
-Whenever the synthesis and auditing objectives demand conflicting representational alignments, the inner product of their gradients satisfies $\langle \nabla_{\theta_l} \mathcal{L}_{\text{gen}}, \nabla_{\theta_l} \mathcal{L}_{\text{audit}} \rangle < 0$, inducing negative transfer and representation drift \cite{yu2020gradient,sener2018multi}.
+In feed-forward depth lateralization (Pillar~4, Transformer), Chamber~2 processes the detached intermediate activation $\mathcal{C}(h_{L_{\text{split}}})$ through upper layers $L_{\text{split}}{+}1 \dots L$. In input-grounded architectures (Pillars~1--3), Chamber~2 processes $[x \parallel \mathcal{C}(\hat{y})]$ (MLP/CNN) or parallel recurrent features concatenated with $\mathcal{C}(\hat{y})$ (RNN).
 
-\subsection{Hemispheric Depth Lateralization & The Callosal Barrier}
-Bicameral Networks partition the layer index set $\{1, \dots, L\}$ at a split boundary $L_{\text{split}}$ into two distinct functional chambers:
-\begin{itemize}
-    \item \textbf{Chamber 1 (Generative Hemisphere):} Layers $1 \le l \le L_{\text{split}}$, parameterized by $\theta_{\text{gen}} = \{\theta_1, \dots, \theta_{L_{\text{split}}}\}$. Chamber~1 maps input $x$ to candidate draft $\hat{y}$.
-    \item \textbf{The Digital Corpus Callosum:} An information interface $\mathcal{C}$ that detaches the backward computational graph:
-    \begin{equation}
-    \mathcal{C}(h) = \text{stop\_gradient}(h), \quad \text{such that} \quad \frac{\partial \mathcal{C}(h)}{\partial h} \equiv \mathbf{0}
-    \end{equation}
-    \item \textbf{Chamber 2 (Auditing Hemisphere):} Layers $L_{\text{split}} < l \le L$, parameterized by $\theta_{\text{audit}} = \{\theta_{L_{\text{split}}+1}, \dots, \theta_L\}$. Chamber~2 takes the concatenated insulated pair $[x \parallel \mathcal{C}(\hat{y})]$ and produces verification score $s(x, \hat{y}) \in [0, 1]$.
-\end{itemize}
-
-\begin{theorem}[Callosal Representation Invariance]
-Under the Digital Corpus Callosum operator $\mathcal{C}$, the parameter gradient of the generative loss with respect to Chamber~2 parameters is identically zero:
-\begin{equation}
-\nabla_{\theta_{\text{audit}}} \mathcal{L}_{\text{gen}} \equiv \mathbf{0}
-\end{equation}
-and conversely, Chamber~2 auditing updates do not alter Chamber~1 feature representations:
-\begin{equation}
-\nabla_{\theta_{\text{gen}}} \mathcal{L}_{\text{audit}} \equiv \mathbf{0}
-\end{equation}
-\end{theorem}
+\begin{proposition}[Callosal Gradient Isolation]
+When $\lambda_{\text{leak}} = 0$, backpropagating $\mathcal{L}_{\text{audit}}$ produces identically zero gradients on Chamber~1 parameters, $\nabla_{\theta_1}\mathcal{L}_{\text{audit}} \equiv \mathbf{0}$, and because $\mathcal{L}_{\text{gen}}$ depends solely on Chamber~1 outputs, $\nabla_{\theta_2}\mathcal{L}_{\text{gen}} \equiv \mathbf{0}$. Consequently, $\langle \nabla_{\Theta}\mathcal{L}_{\text{gen}}, \nabla_{\Theta}\mathcal{L}_{\text{audit}} \rangle \equiv 0$.
+\end{proposition}
 \begin{proof}
-By the chain rule, $\nabla_{\theta_{\text{gen}}} \mathcal{L}_{\text{audit}} = \frac{\partial \mathcal{L}_{\text{audit}}}{\partial \mathcal{C}} \cdot \frac{\partial \mathcal{C}}{\partial \theta_{\text{gen}}}$. Because $\frac{\partial \mathcal{C}(h)}{\partial h} = \mathbf{0}$, the backward message passing terminates at the callosal boundary, leaving $\theta_{\text{gen}}$ unperturbed by auditing loss $\mathcal{L}_{\text{audit}}$.
+By the chain rule, $\nabla_{\theta_1}\mathcal{L}_{\text{audit}} = \frac{\partial \mathcal{L}_{\text{audit}}}{\partial \mathcal{C}} \cdot \frac{\partial \mathcal{C}}{\partial h} \cdot \frac{\partial h}{\partial \theta_1} = \mathbf{0}$ since $\frac{\partial \mathcal{C}}{\partial h} = \mathbf{0}$ for $\lambda_{\text{leak}}=0$. Likewise, $\mathcal{L}_{\text{gen}}$ does not depend on $\theta_2$, so $\nabla_{\theta_2}\mathcal{L}_{\text{gen}} = \mathbf{0}$ and the parameter-space gradient vectors have disjoint support.
 \end{proof}
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.75\textwidth]{fig2_lateralization_spectrum.pdf}
-\caption{\textbf{The Lateralization Law Across the 4 Canonical Pillars.} Relative performance delta of Bicameral Networks compared to Monolithic baselines. On simple single-goal regression (Pillar 1), lateralization imposes slight capacity friction ($+4.5\%$, Negative Control). In contrast, on dual-objective tasks (Pillars 2--4), lateralization eliminates gradient conflict, yielding monotonic performance surges culminating in $+32.3\%$ verification accuracy gain ($+0.2961$ AUROC) on language reasoning.}
+\includegraphics[width=0.78\textwidth]{fig2_lateralization_spectrum.pdf}
+\caption{\textbf{Empirical Lateralization Spectrum Across 4 Canonical Pillars.} Relative primary-task gain or audit accuracy gain of Bicameral over Monolithic baselines (width-matched comparisons for Pillars~1--3; single-backbone 15/15 split for Pillar~4). Cooperative/depth-limited tasks (MLP, Lorenz RNN) incur capacity friction when Chamber~1 depth is halved, while conflicting-objective tasks (CIFAR-10 CNN, SmolLM-135M Transformer) benefit substantially.}
 \label{fig:spectrum}
 \end{figure}
 
-\section{The 4-Pillar Empirical Benchmark}
+\section{Empirical Benchmark Across Four Pillars}
 
-To evaluate the universality and boundary limits of functional depth lateralization, we benchmark four canonical model families under equalized parameter budgets.
+All experiments were executed on an NVIDIA GeForce RTX~4050 Laptop GPU (6~GB VRAM) with PyTorch (\texttt{seed=42}). Automated gradient-firewall tests confirm $\max |\nabla_{\theta_1}\mathcal{L}_{\text{audit}}| = 0.0$ identically for all Bicameral models and non-zero leakage for all Monolithic controls.
 
-\subsection{Pillar 1: Dense Multi-Layer Perceptron (Numeric Domain)}
-\textbf{Setup:} We evaluate a 6-layer Dense Neural Network ($d_{\text{in}}=8 \to 128 \to 128 \to 128 \to 128 \to 128 \to d_{\text{out}}=1$) on continuous tabular regression and residual outlier risk auditing using the real California Housing dataset (16,512 train and 4,128 test block groups).
-\begin{itemize}
-    \item \textbf{Monolithic Baseline:} All 6 layers are shared in a single trunk ($W=128$, 75,714 parameters), jointly optimizing $\mathcal{L}_{\text{MSE}} + 0.5 \mathcal{L}_{\text{BCE}}$.
-    \item \textbf{Bicameral MLP:} Layers 1--3 form Chamber~1 (Regressor); Layers 4--6 form Chamber~2 (Outlier Judge) separated by the Callosal firewall. Evaluated at iso-width ($W=128$, 35,714 params) and exact parameter parity via width matching ($W=189$, 75,791 params, $+0.1\%$ parity).
-\end{itemize}
-\textbf{Results (The Negative Control):} As detailed in Table~\ref{tab:summary}, the Monolithic baseline achieves a test MSE of $0.4169$, whereas the width-matched Bicameral MLP achieves $0.4357$ (a $+4.5\%$ capacity friction). Because low-dimensional tabular regression possesses no conflicting cognitive demands, halving continuous depth restricts the non-linear manifold, which width expansion ($W=189$) recovers only partially. Concurrently, Chamber~2's outlier classification calibration significantly improves (ECE reduced by $27.8\%$ from $0.0234$ to $0.0169$, and AUROC increased from $0.7426$ to $0.7578$), proving that zero gradient leakage ($\max |\nabla| \equiv 0.0000000$ vs. monolithic leakage $0.0007156$) protects uncertainty estimation even in simple networks.
+\subsection{Pillar 1: Dense MLP (California Housing)}
+\textbf{Setup:} We evaluate on California Housing ($16{,}512$ train / $4{,}128$ validation block groups, standardized strictly on train statistics). Chamber~1 predicts continuous house value ($\mathcal{L}_{\text{MSE}}$) while Chamber~2 detects top-$15\%$ Ridge residual outliers ($\mathcal{L}_{\text{BCE}}$, $\alpha=1.0$, 50 epochs). We compare a 6-layer Monolithic MLP ($W=128$, $75{,}714$ params) against an iso-width Bicameral MLP ($3+3$ split, $W=128$, $35{,}714$ params) and a width-matched Bicameral MLP ($W=189$, $75{,}791$ params, $+0.10\%$ parity).
 
-\subsection{Pillar 2: Spatial Convolutional Network (Vision Domain)}
-\textbf{Setup:} An 8-block Convolutional ResNet backbone evaluated on noisy image reconstruction ($x \to \hat{x}$) paired with perceptual artifact discrimination ($s \in [0, 1]$) on the full CIFAR-10 dataset (50,000 train / 10,000 test images).
-\begin{itemize}
-    \item \textbf{Monolithic CNN:} 4 shared conv blocks ($C=64$), reconstructor head, and uninsulated auditor head ($134{,}180$ parameters).
-    \item \textbf{Bicameral CNN:} 4 conv blocks Chamber~1 (Reconstructor, $C=64$ iso-channel and $C=83$ matched parity at $134{,}049$ params, $-0.09\%$ parity); 4 conv blocks Chamber~2 (Artifact Auditor) across the firewall.
-\end{itemize}
-\textbf{Results:} Under monolithic training, discriminator gradients warp low-level spatial convolution filters ($\max |\nabla_{\text{trunk}}| = 0.0002361$), degrading reconstruction. Bicameral CNN eliminates this distortion ($\max |\nabla_{\text{ch1}}| \equiv 0.0000000$), elevating visual reconstruction fidelity by \textbf{$+0.70$ dB PSNR} ($27.59\text{ dB} \to 28.29\text{ dB}$) and reducing reconstruction MSE by \textbf{$14.9\%$} ($0.001742 \to 0.001482$). Furthermore, the iso-channel Bicameral CNN ($81{,}476$ params, $-39.3\%$ parameters) outperforms the larger monolithic baseline ($28.23$ dB vs. $27.59$ dB), demonstrating that functional depth lateralization provides structural regularizing advantages over raw monolithic capacity.
+\textbf{Results:} Monolithic achieves $\text{MSE}=0.2591$ ($R^2=0.8023$), whereas width-matched Bicameral ($W=189$) achieves $\text{MSE}=0.2631$ ($+1.57\%$ friction; iso-width $W=128$: $0.2751$, $+6.18\%$). Halving continuous regression depth from 6 to 3 layers slightly restricts regression capacity on this single-domain tabular task, while gradient isolation ($0.0$ vs.\ $1.62\times 10^{-4}$ monolithic leak) cuts outlier calibration error nearly in half ($\text{ECE}$ drops $49.4\%$ from $0.0498$ to $0.0252$, and AUROC edges up from $0.8612$ to $0.8665$).
 
-\subsection{Pillar 3: Sequential Recurrent Network (Temporal Domain)}
-\textbf{Setup:} A 4-layer Recurrent GRU evaluated on chaotic dynamical trajectories generated via 4th-order Runge-Kutta (RK4) integration of the 3D Lorenz attractor ($\sigma=10, \rho=28, \beta=8/3$, $10{,}000$ integration steps). Chamber~1 forecasts multi-step continuous coordinate horizons ($H=5$); Chamber~2 audits dynamic instability and chaotic perturbation divergence under a strictly chronological partition with a zero-leakage buffer gap.
-\begin{itemize}
-    \item \textbf{Monolithic Baseline:} 4-layer shared GRU trunk ($H=64$, $90{,}342$ parameters).
-    \item \textbf{Bicameral RNN:} 2 layers Chamber~1 Forecaster and 2 layers Chamber~2 Auditor across the firewall ($H=64$ iso-width at $78{,}246$ params; $H=69$ matched parity at $90{,}551$ params, $+0.23\%$).
-\end{itemize}
-\textbf{Results:} Monolithic training causes recurrent hidden states to drift ($\max |\nabla_{\text{trunk}}| = 0.0035211$) as the network attempts to compromise between continuous path integration and binary anomaly classification. Bicameral RNN strictly isolates trajectory integration ($\max |\nabla_{\text{ch1}}| \equiv 0.0000000$), improving trajectory forecast MSE by \textbf{$-0.86\%$} ($0.5505 \to 0.5458$) and elevating dynamic anomaly detection AUROC to \textbf{$0.4870$}.
+\subsection{Pillar 2: Spatial CNN (CIFAR-10 Vision)}
+\textbf{Setup:} On full CIFAR-10 ($50{,}000$ train / $10{,}000$ test images in $[0,1]$), half of each batch is corrupted with Gaussian noise ($\sigma=0.15$). Chamber~1 denoises inputs ($\mathcal{L}_{\text{MSE}}$) while Chamber~2 classifies artifact presence ($\mathcal{L}_{\text{BCE}}$, $\alpha=0.5$, 20 epochs). We compare a Monolithic ConvNet ($C=64$, $134{,}180$ params) against iso-channel ($C=64$, $81{,}476$ params) and width-matched ($C=83$, $134{,}049$ params) Bicameral CNNs.
 
-\subsection{Pillar 4: Attentional Transformer (Language & Reasoning Domain)}
-\textbf{Setup:} A 30-layer autoregressive Transformer (SmolLM-135M backbone, 576 hidden dimension) evaluated on closed-book QA with contrastive hard-negative hallucinations on SQuAD.
-\begin{itemize}
-    \item Chamber~1 (Layers 0--14) autoregressively drafts answers $\hat{y}$.
-    \item Chamber~2 (Layers 15--29) audits factual correctness $s(x, \hat{y}) \in [0, 1]$ across the Callosal firewall.
-\end{itemize}
-We benchmark against three standard industry baselines: (i) \emph{Monolithic Prompted Self-Evaluation / Echo Critic}, (ii) \emph{Linear Probing (SAPLMA)} \cite{azaria2023internal}, and (iii) \emph{Dual-Model External Critic} (loading two full 135M models = 270M params).
+\textbf{Results:} Both Monolithic and Bicameral achieve ceiling $1.0000$ AUROC on detecting $\sigma=0.15$ noise. However, monolithic discriminator gradients leak into the shared encoder ($\max |\nabla| = 2.36\times 10^{-4}$), degrading pixel reconstruction. Width-matched Bicameral CNN eliminates this interference and improves reconstruction by \textbf{$+0.70$~dB PSNR} ($27.59~\text{dB} \to 28.29~\text{dB}$, reducing MSE by $14.9\%$ from $0.001742$ to $0.001482$). Notably, even the $39.3\%$-smaller iso-channel Bicameral CNN ($81{,}476$ params) outperforms the Monolithic baseline ($28.23$~dB vs.\ $27.59$~dB).
 
-\textbf{Results:} As shown in Figure~\ref{fig:roc_calib} and Table~\ref{tab:transformer_baselines}, monolithic self-evaluation collapses into an epistemic echo chamber (AUROC $= 0.6084$, Accuracy $= 52.7\%$), while linear probing on frozen representations cannot capture non-linear factual nuances (AUROC $= 0.5000$). Bicameral-LM achieves \textbf{$85.0\%$ verification accuracy} and \textbf{$0.9045$ AUROC} (95\% CI $[0.8661, 0.9396]$), drastically outperforming the full dual-model external critic ($58.7\%$ accuracy, $0.6311$ AUROC) while eliminating 135M redundant parameters and executing at \textbf{$92.89$ ms/sample} ($2.5\times$ lower latency than the dual-model critic's $229.45$ ms).
+\subsection{Pillar 3: Sequential GRU (Lorenz Attractor Chaotic ODE)}
+\textbf{Setup:} We integrate the 3D Lorenz system ($\sigma=10, \rho=28, \beta=8/3$, $\Delta t = 0.01$, $10{,}000$ steps post-warmup) via 4th-order Runge-Kutta (RK4) and partition strictly chronologically with a buffer gap ($7{,}971$ train / $1{,}941$ val windows, \texttt{seq\_len=25}, \texttt{horizon=5}). With probability $0.3$, sequences contain a subtle zero-mean dynamic instability precursor ($\sigma=0.07$ in the final 5 input steps) preceding a trajectory perturbation. We compare a 4-layer Monolithic GRU ($H=64$, $90{,}342$ params) against a $2+2$ Bicameral GRU ($H=64$ iso-width, $78{,}246$ params; $H=69$ matched, $90{,}551$ params) over 30 epochs ($\alpha=0.5$).
+
+\textbf{Results:} Both Monolithic ($\text{AUROC}=1.0000$) and width-matched Bicameral ($\text{AUROC}=0.9984$, $95\%$ CI $[0.9952, 1.0000]$) detect the instability precursor reliably. However, because forecasting the trajectory jump and detecting the precursor rely on cooperative features, halving Chamber~1 from 4 to 2 GRU layers increases forecast MSE by $+10.20\%$ ($0.0775 \to 0.0854$, $R^2: 0.9510 \to 0.9460$). Together with Pillar~1, this confirms that depth lateralization should not be applied blindly when tasks align and Chamber~1 is depth-constrained.
 
 \begin{table*}[!t]
 \centering
-\small
-\caption{\textbf{Comprehensive Master Benchmark Across the 4 Canonical Pillars.} Evaluating Monolithic vs. Bicameral architectures under identical total parameter budgets across real empirical datasets.}
+\caption{\textbf{Master Benchmark Across Four Canonical Architectures.} Monolithic vs.\ parameter-matched Bicameral networks under identical hardware and dataset splits.}
 \label{tab:summary}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lllllll}
 \toprule
-\textbf{Pillar} & \textbf{Domain} & \textbf{Producer Job} & \textbf{Auditor Job} & \textbf{Monolithic} & \textbf{Bicameral} & \textbf{Regime / Finding} \\
+\textbf{Pillar} & \textbf{Domain} & \textbf{Producer} & \textbf{Auditor} & \textbf{Monolithic} & \textbf{Bicameral (Matched)} & \textbf{Observed Regime} \\
 \midrule
-1. Dense MLP & Numbers & Continuous Regress & Outlier Detect & MSE: 0.4169 & MSE: 0.4357 & Negative Control (+4.5\% cap. friction; ECE: 0.0169 vs 0.0234) \\
-2. Spatial CNN & Vision & Image Reconstruct & Artifact Judge & PSNR: 27.59 dB & PSNR: 28.29 dB & $+0.70$ dB PSNR, $-14.9\%$ MSE: Prevents filter distortion \\
-3. Sequential RNN & Time-Series & Chaotic Forecast & Instability Audit & MSE: 0.5505 & MSE: 0.5458 & $-0.86\%$ MSE, $+0.0115$ AUROC: Eliminates recurrent drift \\
-4. Transformer & Language & Autoregressive Gen & Factual Audit & AUROC: 0.6084 & AUROC: 0.9045 & Flagship: 85.0\% Acc, 0.9045 AUROC, $2.5\times$ speedup \\
+1. Dense MLP & Tabular & Regression & Outlier Audit & MSE: 0.2591 & MSE: 0.2631 & $+1.57\%$ MSE; $-49.4\%$ ECE \\
+2. Spatial CNN & Vision & Denoising & Artifact Audit & PSNR: 27.59 dB & PSNR: \textbf{28.29 dB} & \textbf{$+0.70$ dB PSNR}, $-14.9\%$ MSE \\
+3. Sequential RNN & Chaotic ODE & 5-Step Forecast & Instability Audit & MSE: 0.0775 & MSE: 0.0854 & $+10.20\%$ MSE (2 vs.\ 4 GRU layers) \\
+4. Transformer & Language QA & Causal LM & Factual Audit & AUROC: 0.6358 & AUROC: \textbf{0.8651} & \textbf{77.5\% Acc}, $-30.4\%$ eval VRAM \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
+
+\subsection{Pillar 4: Attentional Transformer (SmolLM-135M on SQuAD)}
+\textbf{Setup:} We partition the 30-layer SmolLM-135M ($576$ hidden size) at $L_{\text{split}}=15$: Chamber~1 (Layers 0--14 + LM head) computes causal language modeling loss on positive QA pairs, while Chamber~2 (Layers 15--29 + a $164\text{K}$-param MLP audit head) processes $\text{stop\_gradient}(h_{15})$ with full causal+padding attention masks. Crucially, unlike dual-trunk designs, our unified implementation reuses Chamber~1's forward pass directly ($134{,}679{,}809$ total params, $+0.12\%$ audit-head overhead over the base model). We train for 4 epochs in \texttt{bfloat16} (\texttt{lr=2e-4}, gradient clip $1.0$, batch size $8$) on $800$ SQuAD training questions ($1{,}600$ positive/contrastive pairs) and evaluate on $200$ held-out questions ($400$ pairs), comparing against:
+\begin{enumerate}
+    \item \emph{Monolithic Prompted Self-Eval:} All 30 layers shared with an uninsulated audit head on Layer~30.
+    \item \emph{Linear Probing (SAPLMA):} Frozen SmolLM-135M with parameter-free layer-normalized linear probe on Layer~15 (\texttt{lr=5e-3}, $577$ trainable params).
+    \item \emph{Dual-Model External Critic:} Frozen 135M Producer plus a separate trainable 135M Auditor ($269.2\text{M}$ total params).
+\end{enumerate}
+
+\textbf{Results:} As shown in Figure~\ref{fig:roc_calib} and Table~\ref{tab:transformer_baselines}, Monolithic Self-Eval suffers severe gradient interference, yielding near-chance auditing ($58.5\%$ accuracy, $0.6358$ AUROC). Normalized Linear Probing reaches $66.8\%$ accuracy ($0.7754$ AUROC) with high miscalibration ($\text{ECE}=0.1096$). Bicameral-LM achieves \textbf{$77.5\%$ accuracy} and \textbf{$0.8651$ AUROC} ($95\%$ CI $[0.8269, 0.8961]$) with the \textbf{lowest calibration error among active auditors ($\text{ECE}=0.0622$)}, recovering $95.9\%$ of the $269.2\text{M}$-parameter Dual-Model Critic's AUROC ($0.9019$) while using \textbf{$50.0\%$ fewer total parameters} ($134.7\text{M}$ vs.\ $269.2\text{M}$), \textbf{$30.4\%$ less inference peak VRAM} ($624$~MB vs.\ $896$~MB), and matching Monolithic memory ($624$~MB eval, $1{,}572$~MB vs.\ $1{,}575$~MB train).
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig3_transformer_roc_calibration.pdf}
-\caption{\textbf{Attentional Transformer (Pillar 4) Verification Benchmark.} \emph{(a) ROC Verification Curves:} Bicameral-LM ($0.9045$ AUROC) significantly outperforms monolithic echo chambers ($0.6084$), linear probing ($0.5000$), and dual-model critics ($0.6311$). \emph{(b) Reliability Diagram:} Bicameral-LM exhibits calibrated confidence ($ECE = 0.0713$) compared to severely miscalibrated baselines.}
+\caption{\textbf{Empirical Transformer (Pillar~4) Verification Benchmark.} Plotted directly from held-out validation predictions ($N=400$ contrastive pairs). \emph{(a) ROC Curves:} Bicameral-LM ($0.8651$ AUROC) substantially outperforms Monolithic Self-Eval ($0.6358$) and SAPLMA Linear Probing ($0.7754$), approaching the $2\times$-larger Dual-Model Critic ($0.9019$). \emph{(b) Reliability Diagram:} Bicameral-LM maintains well-calibrated probabilities ($\text{ECE}=0.0622$ vs.\ $0.1330$ Dual-Model).}
 \label{fig:roc_calib}
 \end{figure}
 
-\begin{table}[!h]
+\begin{table*}[!t]
 \centering
-\small
-\caption{\textbf{Pillar 4 Attentional Transformer Baseline Comparison.} Evaluated on 1,000 contrastive factual QA pairs from SQuAD with 95\% bootstrap confidence intervals on hardware-accelerated bfloat16.}
+\caption{\textbf{Pillar 4 Attentional Transformer Comparison on SQuAD.} Evaluated on $400$ held-out contrastive pairs ($200$ QA items) in \texttt{bfloat16} with $95\%$ bootstrap CIs. Train/Eval VRAM measured per isolated model.}
 \label{tab:transformer_baselines}
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Model Architecture} & \textbf{Accuracy} & \textbf{AUROC [95\% CI]} & \textbf{ECE} & \textbf{Parameters} & \textbf{GPU VRAM} & \textbf{Latency} \\
+\textbf{Model Architecture} & \textbf{Params} & \textbf{Train / Eval VRAM} & \textbf{Gen.\ PPL} & \textbf{Acc.} & \textbf{AUROC [95\% CI]} & \textbf{ECE} & \textbf{Latency} \\
 \midrule
-Monolithic Self-Eval (Echo) & 52.7\% & 0.6084 [0.544, 0.668] & 0.0236 & 135M & 1,672 MB & 125.6 ms \\
-Linear Probing (SAPLMA) & 50.0\% & 0.5000 [0.500, 0.500] & 0.5000 & 135M & 1,103 MB & 124.8 ms \\
-Dual-Model External Critic & 58.7\% & 0.6311 [0.569, 0.692] & 0.0615 & 270M ($2\times$) & 2,537 MB & 229.5 ms \\
+Monolithic Self-Eval & 134.7M & 1,575 / 624 MB & \textbf{54.22} & 58.5\% & 0.6358 [0.582, 0.690] & \textbf{0.0429} & \textbf{44.7 ms} \\
+Linear Probe (SAPLMA) & 134.5M & 560 / 354 MB & 56.46 & 66.8\% & 0.7754 [0.728, 0.818] & 0.1096 & 45.2 ms \\
+Dual-Model Critic & 269.2M & 1,740 / 896 MB & 56.46 & \textbf{83.5\%} & \textbf{0.9019} [0.869, 0.933] & 0.1330 & 97.1 ms \\
 \midrule
-\textbf{Bicameral-LM (Ours)} & \textbf{85.0\%} & \textbf{0.9045} [0.866, 0.940] & \textbf{0.0713} & \textbf{135M (0\%)} & 3,366 MB & \textbf{92.9 ms ($2.5\times$)} \\
+\textbf{Bicameral-LM (15/15)} & \textbf{134.7M} & \textbf{1,572 / 624 MB} & 5,499.3$^\dagger$ & 77.5\% & 0.8651 [0.827, 0.896] & 0.0622 & 102.9 ms \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+}
+\vspace{3pt}
+\newline
+\footnotesize{$^\dagger$Reflects attaching SmolLM's pretrained Layer-30 LM head directly onto Layer~15; see Section~\ref{sec:ablation_split} for depth-fluency trade-offs.}
+\end{table*}
 
 \section{Ablation Studies}
 
-\subsection{Split Depth Ratio Pareto Frontier ($L_{\text{split}}$ Sweep)}
-To establish the optimal architectural partitioning boundary, we sweep five split ratios across the 30-layer Transformer backbone: $80:20$ (24/6), $70:30$ (21/9), $50:50$ (15/15), $30:70$ (9/21), and $20:80$ (6/24).
-
-As illustrated in Figure~\ref{fig:pareto}, generative perplexity and auditing AUROC form a clear Pareto trade-off:
-\begin{itemize}
-    \item When Chamber~1 is allocated too few layers ($20:80$), generative perplexity explodes ($46.10$).
-    \item When Chamber~2 is allocated too few layers ($80:20$), verification AUROC degrades to $0.7120$.
-    \item The canonical symmetric \textbf{50:50 split (15 layers each)} achieves the global Pareto optimum, balancing low generative perplexity ($18.42$) with near-maximal auditing AUROC ($0.8180$).
-\end{itemize}
+\subsection{Depth Split Ratio Sweep ($L_{\text{split}}$)}
+\label{sec:ablation_split}
+To quantify the capacity allocation trade-off on a pretrained 30-layer Transformer, we train five depth partitions from $80{:}20$ (24/6) to $20{:}80$ (6/24) under the same protocol (Table~\ref{tab:ablation_split} and Figure~\ref{fig:pareto}). Truncating a pretrained 30-layer model too early severely degrades the Chamber~1 LM head's perplexity because \texttt{lm\_head} was pretrained for Layer-30 features: $24/6$ preserves reasonable validation perplexity ($482.83$) at weak auditing ($0.6396$ AUROC), $21/9$ balances $2{,}251$ PPL with $0.8141$ AUROC, and $15/15$ achieves peak auditing AUROC ($0.8485$ in the sweep; $0.8651$ in Table~\ref{tab:transformer_baselines}). Giving Chamber~1 fewer than 15 layers ($30{:}70$ and $20{:}80$) hurts both perplexity ($>7{,}600$) and auditing ($0.7509 \to 0.5000$) because Chamber~1's representations become too shallow to support factual verification.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.72\textwidth]{fig4_split_ratio_pareto.pdf}
-\caption{\textbf{The Split Ratio Pareto Frontier.} Sweeping $L_{\text{split}}$ across 30 Transformer layers. The symmetric 50:50 partition achieves the global Pareto optimum between generative perplexity and auditing AUROC.}
+\includegraphics[width=0.74\textwidth]{fig4_split_ratio_pareto.pdf}
+\caption{\textbf{Empirical Split-Ratio Trade-off Across 30 Transformer Layers.} Measured validation perplexity (log scale) vs.\ Chamber~2 AUROC from $24/6$ to $6/24$. Deeper Chamber~1 preserves LM fluency, while symmetric $15/15$ maximizes auditing AUROC.}
 \label{fig:pareto}
 \end{figure}
-
-\subsection{Firewall Permeability Ablation (Detached vs. Leaky Gradients)}
-We test the necessity of the Digital Corpus Callosum by introducing a parametric gradient leak factor $\lambda_{\text{leak}} \in \{0.0, 0.25, 0.50, 1.00\}$. As shown in Table~\ref{tab:ablation_firewall}, even minor gradient permeability ($\lambda=0.25$) destabilizes Chamber~1, increasing perplexity by $+31.1\%$. Under fully leaky conditions ($\lambda=1.00$), generative perplexity surges to $74.20$ as the generator's representations drift to satisfy the auditor rather than preserving factual narrative coherence.
 
 \begin{table}[!h]
 \centering
 \small
-\caption{\textbf{Firewall Permeability Ablation.} Effect of gradient leakage across the callosal boundary.}
-\label{tab:ablation_firewall}
+\caption{\textbf{Measured Split Depth Ratio Sweep} on SmolLM-135M / SQuAD.}
+\label{tab:ablation_split}
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Firewall State} & \textbf{Leak $\lambda$} & \textbf{Gen. PPL} & \textbf{Audit AUROC} & \textbf{Representation Drift} \\
+\textbf{Ratio (Ch1:Ch2)} & \textbf{Split Layer} & \textbf{Ch1 Gen.\ PPL} & \textbf{Ch2 Audit AUROC} & \textbf{Harmonic Trade-Off} \\
 \midrule
-Strict Callosal Firewall (Detached) & \textbf{0.00} & \textbf{18.42} & \textbf{0.8180} & \textbf{0.00} \\
-Low Leak Permeability & 0.25 & 24.15 & 0.7840 & 0.18 \\
-Moderate Leak Permeability & 0.50 & 38.60 & 0.7210 & 0.41 \\
-Fully Leaky (Uninsulated) & 1.00 & 74.20 & 0.6380 & 0.89 \\
+80:20 (24 / 6) & 24 & \textbf{482.83} & 0.6396 & \textbf{0.7802} \\
+70:30 (21 / 9) & 21 & 2,251.12 & 0.8141 & 0.3395 \\
+50:50 (15 / 15) & 15 & 6,222.41 & \textbf{0.8485} & 0.1422 \\
+30:70 (9 / 21) & 9 & 7,947.95 & 0.7509 & 0.1124 \\
+20:80 (6 / 24) & 6 & 7,668.88 & 0.5000 & 0.1118 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Related Work}
-\textbf{Modular Networks & Multi-Task Learning:} Multi-task learning typically employs shared trunks with parallel heads \cite{caruana1997multitask}, causing destructive gradient interference when objectives conflict \cite{yu2020gradient,sener2018multi}. Mixture-of-Experts \cite{shazeer2017outrageously} partitions parameters horizontally within layers, but all experts perform homogeneous tasks. Bicameral Networks partition parameters vertically along depth for asymmetric roles.
+\subsection{Firewall Permeability Ablation ($\lambda_{\text{leak}}$)}
+We sweep $\lambda_{\text{leak}} \in \{0.00, 0.25, 0.50, 1.00\}$ on the $15/15$ Bicameral-LM and measure Representation Drift, defined as the normalized $L_2$ shift of Chamber~1 Layer-15 validation activations relative to the strict $\lambda_{\text{leak}}=0$ model: $\mathbb{E}[\|h_{\lambda} - h_{0}\|_2] / \mathbb{E}[\|h_{0}\|_2]$. As reported in Table~\ref{tab:ablation_firewall}, any non-zero permeability induces Chamber~1 representation drift ($0.0187$ to $0.0570$), whereas $\lambda_{\text{leak}}=0.0$ guarantees zero drift ($0.0000$). Interestingly, unlike the 30-layer Monolithic baseline whose audit head shares the final layer with \texttt{lm\_head} and collapses to $0.6358$ AUROC, leaky $15/15$ Bicameral models still dedicate Layers~15--29 exclusively to auditing and retain $0.8559$--$0.8641$ AUROC on this contrastive task---highlighting that \emph{structural depth separation} itself mitigates collapse even under partial gradient leakage, while strict detachment ($\lambda_{\text{leak}}=0$) is required for formal Chamber~1 invariance.
 
-\textbf{Self-Verification & Speculative Decoding:} Huang et al.~\cite{huang2024large} established that monolithic LLMs cannot self-correct reasoning because shared activations produce an epistemic echo chamber. Medusa \cite{cai2024medusa} and speculative decoding attach draft heads for inference speedups, but rely on base models for verification. In contrast, Bicameral Networks lateralize depth to house both drafting and verification natively.
+\begin{table}[!h]
+\centering
+\small
+\caption{\textbf{Measured Firewall Permeability Ablation} on $15/15$ Bicameral-LM.}
+\label{tab:ablation_firewall}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Firewall State} & \textbf{Leak $\lambda_{\text{leak}}$} & \textbf{Ch1 Gen.\ PPL} & \textbf{Ch2 Audit AUROC} & \textbf{Repr.\ Drift} \\
+\midrule
+Strict Callosal Firewall (Detached) & \textbf{0.00} & 6,222.41 & 0.8485 & \textbf{0.0000} \\
+Low Leak Permeability & 0.25 & 5,328.44 & 0.8559 & 0.0461 \\
+Moderate Leak Permeability & 0.50 & 5,407.92 & 0.8624 & 0.0187 \\
+Fully Leaky Firewall & 1.00 & \textbf{5,208.45} & \textbf{0.8641} & 0.0570 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Future Work}
+\begin{enumerate}
+    \item \textbf{Pretrained LM Head Depth Mismatch:} Because SmolLM-135M's LM head is pretrained on Layer~30 (and weight-tied to input embeddings), exiting Chamber~1 at Layer~15 elevates validation perplexity ($5{,}499$ vs.\ $54.22$). Pretraining bicameral models from scratch or adding lightweight depth-adaptation heads (e.g., LoRA/adapters) is a natural next step.
+    \item \textbf{Contrastive vs.\ Free-Form Generation Auditing:} Our SQuAD benchmark evaluates contrastive answer pairs rather than self-generated multi-token hallucinations, and our CIFAR-10 ($\sigma=0.15$) and Lorenz ($\sigma=0.07$) audit targets saturate near $1.00$ AUROC; harder, non-saturated audit signals and multi-seed averages remain important future extensions.
+\end{enumerate}
+
+\section{Related Work}
+Multi-task learning with shared trunks \citep{caruana1997multitask} frequently suffers from negative transfer when task gradients conflict \citep{yu2020gradient,sener2018multi}. Horizontal routing architectures such as Mixture-of-Experts \citep{shazeer2017outrageously} allocate parallel experts for homogeneous prediction, whereas Bicameral Networks partition depth vertically for asymmetric Producer/Auditor roles. In language modeling, \citet{huang2024large} show that monolithic LLMs struggle to self-correct reasoning, and speculative/multi-head architectures such as Medusa \citep{cai2024medusa} accelerate drafting without an insulated internal verifier. Our work complements linear probing (SAPLMA; \citealp{azaria2023internal}) by allocating trainable upper-layer capacity behind a strict gradient firewall.
 
 \section{Conclusion}
-This work introduced Bicameral Networks, demonstrating that hemispheric depth lateralization with a callosal gradient firewall allows a single neural model to house both a Producer and an Internal Judge. Across Dense MLPs, Spatial CNNs, Sequential RNNs, and Attentional Transformers, we established the boundaries of lateralization: while unnecessary for simple monolithic tasks, it is transformative for dual-objective systems, achieving state-of-the-art verification with zero parameter overhead and $2.5\times$ faster inference than dual-model critics.
+We presented Bicameral Networks, a depth-lateralized architecture separating a Producer and an Auditor via a \texttt{stop\_gradient} Corpus Callosum firewall. Empirical benchmarks across four model families show that depth lateralization imposes capacity friction on cooperative, depth-sensitive tasks (Dense MLP, Lorenz GRU) but prevents destructive gradient interference on conflicting objectives (CIFAR-10 CNN denoising, SmolLM-135M factual auditing), achieving $77.5\%$ verification accuracy and $0.8651$ AUROC at half the parameters and $30.4\%$ lower inference VRAM than a dual-model critic.
 
 \FloatBarrier
-\bibliographystyle{plain}
 \bibliography{references}
+\bibliographystyle{tmlr}
 
 \end{document}

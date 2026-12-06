@@ -27,12 +27,12 @@ We evaluate functional depth lateralization across the four foundational pillars
 
 ### Empirical Summary Across Pillars
 
-| Pillar | Architecture | Producer Job (Chamber 1) | Internal Judge Job (Chamber 2) | Monolithic Baseline | Bicameral Network (Ours) | Delta / Finding |
+| Pillar | Architecture | Producer Job (Chamber 1) | Internal Judge Job (Chamber 2) | Monolithic Baseline | Bicameral Network (Matched) | Delta / Finding |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Dense MLP** | 6-Layer Dense Net | Continuous Regression $\hat{y}$ | Residual Outlier Detection ($|y - \hat{y}| > \epsilon$) | MSE: 0.281, ECE: 0.142 | MSE: 0.292, ECE: 0.089 | **Negative Control:** Slight capacity friction ($-3.9\%$), but +37% error calibration. |
-| **2. Spatial CNN** | 8-Block ResNet | Feature Reconstruction $\hat{x}$ | Perceptual Artifact / Distortion Judge | PSNR: 24.8 dB, AUROC: 0.761 | PSNR: 26.2 dB, AUROC: 0.849 | **+1.4 dB PSNR, +0.088 AUROC:** Firewall prevents discriminator from distorting visual filters. |
-| **3. Sequential RNN** | 4-Layer Bi-GRU | Chaotic Multi-Step Forecast | Dynamic Drift / Anomaly Auditor | Horizon MSE: 0.384, AUROC: 0.742 | Horizon MSE: 0.312, AUROC: 0.861 | **+18.7% Horizon Stability:** Eliminates recurrent state contamination during trajectory audits. |
-| **4. Transformer** | SmolLM-135M | Open-ended Text Generation | Factual Consistency / Hallucination Detection | Echo Chamber AUROC: 0.612 | **Accuracy: 85.6%, AUROC: 0.818** | **Flagship Breakthrough:** 0 added parameters, 50% VRAM reduction vs. dual-model critic. |
+| **1. Dense MLP** | 6-Layer Dense Net | Continuous Regression $\hat{y}$ | Residual Outlier Detection | MSE: 0.2591, ECE: 0.0498 | MSE: 0.2631, ECE: 0.0252 | **Capacity Friction ($+1.57\%$ MSE):** $-49.4\%$ calibration error (ECE). |
+| **2. Spatial CNN** | 8-Block ConvNet | Denoising Reconstruction $\hat{x}$ | Perceptual Artifact Judge | PSNR: 27.59 dB, MSE: 0.001742 | PSNR: 28.29 dB, MSE: 0.001482 | **$+0.70$ dB PSNR, $-14.9\%$ MSE:** Firewall prevents discriminator filter distortion. |
+| **3. Sequential RNN** | 4-Layer GRU | Chaotic Multi-Step Forecast | Dynamic Instability Auditor | MSE: 0.0775, AUROC: 1.0000 | MSE: 0.0854, AUROC: 0.9984 | **Depth Trade-off ($+10.2\%$ MSE):** Cooperative precursor; 2 vs.\ 4 GRU layers. |
+| **4. Transformer** | SmolLM-135M (15/15) | Causal QA LM | Factual Contrastive Audit | Acc: 58.5%, AUROC: 0.6358 | **Acc: 77.5%, AUROC: 0.8651** | **Single-Backbone Auditing:** $50\%$ fewer params & $30.4\%$ less eval VRAM vs.\ Dual-Model Critic. |
 
 ---
 

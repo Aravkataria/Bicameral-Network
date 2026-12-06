@@ -329,7 +329,7 @@ class TestTier2BoundaryAndCornerCases(unittest.TestCase):
             trans = BicameralTransformer(base, split_layer_idx=split_idx)
             assert len(trans.chamber_1_layers) == split_idx
             assert len(trans.chamber_2_layers) == 30 - split_idx
-            assert len(trans.frozen_trunk) == split_idx
+            assert trans.count_parameters()["frozen_trunk"] == 0
 
 
 # ==============================================================================

@@ -1,5 +1,5 @@
-model_name,total_params,trainable_params,gpu_peak_vram_mb,accuracy_pct,auroc,auroc_ci_low,auroc_ci_high,ece,brier,train_time_sec,latency_ms_per_sample
-Monolithic Prompted Self-Eval,134679233,134679233,1672,52.67,0.6084,0.5441,0.6683,0.0236,0.2486,165.91,125.64
-Linear Probing (SAPLMA),134515585,577,1103,50.0,0.5,0.5,0.5,0.5,0.5,65.44,124.84
-Dual-Model External Critic,269194241,134679233,2537,58.67,0.6311,0.5691,0.6915,0.0615,0.241,206.38,229.45
-Bicameral-LM (Ours),187781249,134679809,3366,85.0,0.9045,0.8661,0.9396,0.0713,0.124,139.85,92.89
+model_name,total_params,trainable_params,gpu_peak_vram_mb,eval_peak_vram_mb,val_gen_ppl,accuracy_pct,auroc,auroc_ci_low,auroc_ci_high,ece,brier,train_time_sec,latency_ms_per_sample
+Monolithic Prompted Self-Eval,134679233,134679233,1575,624,54.22,58.5,0.6358,0.5816,0.69,0.0429,0.2373,145.71,44.74
+Linear Probing (SAPLMA),134515585,577,560,354,56.46,66.75,0.7754,0.7275,0.8177,0.1096,0.224,49.54,45.17
+Dual-Model External Critic,269194241,134679233,1740,896,56.46,83.5,0.9019,0.8691,0.933,0.133,0.1411,199.85,97.13
+Bicameral-LM (Ours),134679809,134679809,1572,624,5499.33,77.5,0.8651,0.8269,0.8961,0.0622,0.1512,187.45,102.92

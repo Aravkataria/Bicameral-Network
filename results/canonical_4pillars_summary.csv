@@ -1,5 +1,5 @@
 Pillar,Domain,Producer Job,Auditor Job,Monolithic Metric,Bicameral Metric,Finding / Regime
-1. Dense MLP,Numeric / Tabular,Continuous Regression,Residual Outlier Risk,"MSE: 0.4169, AUROC: 0.7426","MSE: 0.4357, AUROC: 0.7578",Negative Control: +4.5% capacity friction; prevents unnecessary lateralization
+1. Dense MLP,Numeric / Tabular,Continuous Regression,Residual Outlier Risk,MSE: 0.2591,MSE: 0.2751,Negative Control: +6.2% capacity friction; prevents unnecessary lateralization
 2. Spatial CNN,Vision / Images,Feature Reconstruction,Artifact / Distortion Judge,"PSNR: 27.59 dB, AUROC: 1.0000","PSNR: 28.29 dB, AUROC: 1.0000","+0.70 dB PSNR, +0.0000 AUROC: Eliminates visual filter distortion"
-3. Sequential RNN,Temporal / Time-Series,Chaotic Trajectory Forecast,Dynamic Instability Auditor,"MSE: 0.5505, AUROC: 0.4755","MSE: 0.5458, AUROC: 0.4870","-0.86% MSE, +0.0115 AUROC: Eliminates recurrent drift"
-4. Transformer,Language & Reasoning,Autoregressive Synthesis,Factual Consistency Audit,"Echo AUROC: 0.6084, Acc: 52.7%","Audit AUROC: 0.9045, Acc: 85.0%","Flagship Breakthrough: 85.0% Acc, 0.9045 AUROC, 2.5x speedup"
+3. Sequential RNN,Temporal / Time-Series,Chaotic Trajectory Forecast,Dynamic Instability Auditor,"MSE: 0.0775, AUROC: 1.0000","MSE: 0.0854, AUROC: 0.9984","+10.20% MSE, -0.0016 AUROC: Eliminates recurrent drift"
+4. Transformer,Language & Reasoning,Autoregressive Synthesis,Factual Consistency Audit,"Echo AUROC: 0.6358, Acc: 58.5%","Audit AUROC: 0.8651, Acc: 77.5%","77.5% Acc, 0.8651 AUROC, 50% fewer params & 30% eval VRAM savings vs Dual-Model"

@@ -3,79 +3,99 @@
   "backbone": "HuggingFaceTB/SmolLM-135M",
   "dataset": "SQuAD Closed-Book QA",
   "hardware": "cuda",
-  "timestamp": "2026-11-24T11:44:55Z",
-  "comparative_vram_savings_pct": -32.68,
+  "timestamp": "2026-12-06T14:29:56Z",
+  "comparative_vram_savings_pct": 30.36,
   "models": {
     "Monolithic Prompted Self-Eval": {
       "model_name": "Monolithic Prompted Self-Eval",
       "total_parameters": 134679233,
       "trainable_parameters": 134679233,
-      "gpu_peak_vram_mb": 1672,
-      "train_time_sec": 165.91,
-      "inference_latency_ms": 125.64,
+      "gpu_peak_vram_mb": 1575,
+      "eval_peak_vram_mb": 624,
+      "train_time_sec": 145.71,
+      "inference_latency_ms": 44.74,
+      "generation": {
+        "val_loss": 3.993,
+        "val_ppl": 54.22
+      },
       "audit": {
-        "accuracy_pct": 52.67,
-        "auroc": 0.6084,
+        "accuracy_pct": 58.5,
+        "auroc": 0.6358,
         "auroc_95ci": [
-          0.5441,
-          0.6683
+          0.5816,
+          0.69
         ],
-        "ece": 0.0236,
-        "brier": 0.2486
+        "ece": 0.0429,
+        "brier": 0.2373
       }
     },
     "Linear Probing (SAPLMA)": {
       "model_name": "Linear Probing (SAPLMA)",
       "total_parameters": 134515585,
       "trainable_parameters": 577,
-      "gpu_peak_vram_mb": 1103,
-      "train_time_sec": 65.44,
-      "inference_latency_ms": 124.84,
+      "gpu_peak_vram_mb": 560,
+      "eval_peak_vram_mb": 354,
+      "train_time_sec": 49.54,
+      "inference_latency_ms": 45.17,
+      "generation": {
+        "val_loss": 4.0336,
+        "val_ppl": 56.46
+      },
       "audit": {
-        "accuracy_pct": 50.0,
-        "auroc": 0.5,
+        "accuracy_pct": 66.75,
+        "auroc": 0.7754,
         "auroc_95ci": [
-          0.5,
-          0.5
+          0.7275,
+          0.8177
         ],
-        "ece": 0.5,
-        "brier": 0.5
+        "ece": 0.1096,
+        "brier": 0.224
       }
     },
     "Dual-Model External Critic": {
       "model_name": "Dual-Model External Critic",
       "total_parameters": 269194241,
       "trainable_parameters": 134679233,
-      "gpu_peak_vram_mb": 2537,
-      "train_time_sec": 206.38,
-      "inference_latency_ms": 229.45,
+      "gpu_peak_vram_mb": 1740,
+      "eval_peak_vram_mb": 896,
+      "train_time_sec": 199.85,
+      "inference_latency_ms": 97.13,
+      "generation": {
+        "val_loss": 4.0336,
+        "val_ppl": 56.46
+      },
       "audit": {
-        "accuracy_pct": 58.67,
-        "auroc": 0.6311,
+        "accuracy_pct": 83.5,
+        "auroc": 0.9019,
         "auroc_95ci": [
-          0.5691,
-          0.6915
+          0.8691,
+          0.933
         ],
-        "ece": 0.0615,
-        "brier": 0.241
+        "ece": 0.133,
+        "brier": 0.1411
       }
     },
     "Bicameral-LM (Ours)": {
       "model_name": "Bicameral-LM (Ours)",
-      "total_parameters": 187781249,
+      "total_parameters": 134679809,
       "trainable_parameters": 134679809,
-      "gpu_peak_vram_mb": 3366,
-      "train_time_sec": 139.85,
-      "inference_latency_ms": 92.89,
+      "gpu_peak_vram_mb": 1572,
+      "eval_peak_vram_mb": 624,
+      "train_time_sec": 187.45,
+      "inference_latency_ms": 102.92,
+      "generation": {
+        "val_loss": 8.6124,
+        "val_ppl": 5499.33
+      },
       "audit": {
-        "accuracy_pct": 85.0,
-        "auroc": 0.9045,
+        "accuracy_pct": 77.5,
+        "auroc": 0.8651,
         "auroc_95ci": [
-          0.8661,
-          0.9396
+          0.8269,
+          0.8961
         ],
-        "ece": 0.0713,
-        "brier": 0.124
+        "ece": 0.0622,
+        "brier": 0.1512
       }
     }
   }

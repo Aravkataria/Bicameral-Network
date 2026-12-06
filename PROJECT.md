@@ -32,12 +32,12 @@ Bicameral Networks implement functional depth lateralization, bifurcating neural
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
 | M1 | Callosal Firewall, Shared Utilities & Dataset Pipelines | `src/callosum.py`, `src/common/datasets.py`, `src/common/metrics.py`, `src/common/firewall_check.py`, tests | none | DONE |
-| M2 | Pillar 1: Dense MLP Benchmark (California Housing) | `src/mlp_bicameral.py`, `benchmarks/run_pillar1_mlp.py`, baseline vs bicameral evaluation | M1 | IN_PROGRESS |
-| M3 | Pillar 2: Spatial CNN Benchmark (CIFAR-10) | `src/cnn_bicameral.py`, `benchmarks/run_pillar2_cnn.py`, baseline vs bicameral evaluation | M1 | PLANNED |
-| M4 | Pillar 3: Sequential RNN Benchmark (Lorenz Attractor ODE) | `src/rnn_bicameral.py`, `benchmarks/run_pillar3_rnn.py`, baseline vs bicameral evaluation | M1 | PLANNED |
-| M5 | Pillar 4: Attentional Transformer Benchmark (SmolLM-135M on SQuAD) | `src/transformer_bicameral.py`, `benchmarks/run_pillar4_transformer.py`, baseline vs bicameral evaluation | M1 | PLANNED |
-| M6 | Master Benchmark Orchestration, Empirical Findings Report & Summary Tables | `benchmarks/run_all.py`, `results/`, `FINDINGS_REPORT.md`, summary tables, loss curves | M2, M3, M4, M5 | PLANNED |
-| E2E | E2E Testing Suite & Acceptance Verification | `tests/test_e2e_benchmarks.py`, `tests/test_integrity.py`, `TEST_READY.md` | M1 | PLANNED |
+| M2 | Pillar 1: Dense MLP Benchmark (California Housing) | `src/mlp_bicameral.py`, `benchmarks/run_pillar1_mlp.py`, baseline vs bicameral evaluation | M1 | DONE |
+| M3 | Pillar 2: Spatial CNN Benchmark (CIFAR-10) | `src/cnn_bicameral.py`, `benchmarks/run_pillar2_cnn.py`, baseline vs bicameral evaluation | M1 | DONE |
+| M4 | Pillar 3: Sequential RNN Benchmark (Lorenz Attractor ODE) | `src/rnn_bicameral.py`, `benchmarks/run_pillar3_rnn.py`, baseline vs bicameral evaluation | M1 | DONE |
+| M5 | Pillar 4: Attentional Transformer Benchmark (SmolLM-135M on SQuAD) | `src/transformer_bicameral.py`, `benchmarks/run_pillar4_transformer.py`, baseline vs bicameral evaluation | M1 | DONE |
+| M6 | Master Benchmark Orchestration, Empirical Findings Report & Summary Tables | `scripts/run_all_pillars_benchmark.py`, `results/`, `FINDINGS_REPORT.md`, summary tables, loss curves | M2, M3, M4, M5 | DONE |
+| E2E | E2E Testing Suite & Acceptance Verification | `tests/test_e2e_benchmarks.py`, `tests/test_integrity.py`, `TEST_READY.md` | M1 | DONE |
 
 ## Interface Contracts
 ### `src.callosum.CorpusCallosumFirewall`

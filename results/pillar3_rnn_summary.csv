@@ -1,4 +1,4 @@
 model_name,total_params,chamber_1_params,chamber_2_params,forecast_mse,forecast_rmse,forecast_mae,forecast_r2,audit_auroc,audit_auroc_ci_low,audit_auroc_ci_high,audit_ece,audit_brier,firewall_passed,max_grad_leak,train_time_sec,latency_ms_per_sample
-"Monolithic Baseline (H=64, L=4)",90342,88069,2273,0.550488,0.741949,0.642921,0.649203,0.475464,0.4444,0.5046,0.02247,0.209352,False,0.003521135775372386,32.14,0.5794
-"Bicameral (Iso-Width, H=64, L=2+2)",78246,38149,40097,0.544258,0.737738,0.638879,0.653173,0.484598,0.4546,0.5141,0.018857,0.208416,True,0.0,34.57,1.8638
-"Bicameral (Width-Matched, H=69, L=2+2)",90551,44234,46317,0.54578,0.738769,0.634654,0.652203,0.486996,0.459,0.5176,0.02928,0.208677,True,0.0,46.51,1.788
+"Monolithic Baseline (H=64, L=4)",90342,88069,2273,0.077523,0.27843,0.134688,0.950969,1.0,1.0,1.0,4.2e-05,1e-06,False,0.0002269016404170543,43.1,1.1225
+"Bicameral (Iso-Width, H=64, L=2+2)",78246,38149,40097,0.083012,0.288118,0.146187,0.947498,0.999914,0.9997,1.0,0.002738,0.000669,True,0.0,43.95,1.5606
+"Bicameral (Width-Matched, H=69, L=2+2)",90551,44234,46317,0.085428,0.29228,0.14835,0.94597,0.998367,0.9952,1.0,0.002877,0.003387,True,0.0,44.21,1.4911

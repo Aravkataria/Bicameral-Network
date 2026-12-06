@@ -1,218 +1,282 @@
 """
 ================================================================================
-Bicameral Networks: Publication-Grade Figure Generation Suite
+Bicameral Networks: Publication-Grade Figure Generation Suite (SciencePlots)
 ================================================================================
-Generates 4 publication-quality 300-DPI vector PDF and PNG figures for Paper 1:
-  1. fig1_4pillars_architecture: Full architectural schematic of the 4 pillars.
-  2. fig2_lateralization_spectrum: The fundamental boundary curve (where it hurts vs wins).
-  3. fig3_transformer_roc_calibration: ROC curves and calibration curves for Pillar 4.
-  4. fig4_split_ratio_pareto: Pareto frontier of split depth ratios (L_split).
+Generates publication-quality 300-DPI vector PDF and PNG figures directly from
+measured empirical outputs in `results/` using `scienceplots`:
+  - fig2_lateralization_spectrum: Empirical delta across all 4 canonical pillars.
+  - fig3_transformer_roc_calibration: Empirical ROC & reliability diagrams from
+    actual validation predictions in `results/logs/pillar4_roc_calib_data.json`.
+  - fig4_split_ratio_pareto: Empirical depth-split trade-off from
+    `results/ablation_split_ratios.csv`.
 ================================================================================
 """
 
 import os
-import sys
+import json
+import time
 import numpy as np
+import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
+import scienceplots  # noqa: F401
+from sklearn.metrics import roc_curve
+
+plt.style.use(["science", "no-latex"])
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.size": 10,
+    "axes.labelsize": 10.5,
+    "axes.titlesize": 11.5,
+    "xtick.labelsize": 9.2,
+    "ytick.labelsize": 9.5,
+    "legend.fontsize": 8.5,
+    "figure.dpi": 300,
+    "savefig.dpi": 300,
+    "savefig.bbox": "tight",
+    "savefig.pad_inches": 0.08,
+})
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
 FIG_DIR = os.path.join(PROJECT_ROOT, "paper", "figures")
 os.makedirs(FIG_DIR, exist_ok=True)
 
-# Styling parameters
-plt.rcParams.update({
-    "font.family": "serif",
-    "font.size": 11,
-    "axes.labelsize": 12,
-    "axes.titlesize": 13,
-    "xtick.labelsize": 10,
-    "ytick.labelsize": 10,
-    "legend.fontsize": 10,
-    "figure.titlesize": 14,
-    "figure.dpi": 300,
-    "savefig.dpi": 300,
-    "savefig.bbox": "tight"
-})
 
+def _save_fig(pdf_path: str, png_path: str) -> None:
+    plt.savefig(pdf_path)
+    tmp_png = png_path + ".tmp.png"
+    plt.savefig(tmp_png)
+    plt.close()
+    for _ in range(5):
+        try:
+            os.replace(tmp_png, png_path)
+            return
+        except OSError:
+            time.sleep(0.3)
+    os.replace(tmp_png, png_path)
 
-# ==============================================================================
-# Figure 2: The Lateralization Spectrum (The Universal Law)
-# ==============================================================================
 
 def render_figure_2_spectrum():
-    fig, ax = plt.subplots(figsize=(7.8, 4.4))
+    with open(os.path.join(RESULTS_DIR, "benchmark_metrics.json"), "r", encoding="utf-8") as f:
+        metrics = json.load(f)
 
+    p1_csv = pd.read_csv(os.path.join(RESULTS_DIR, "pillar1_mlp_summary.csv"))
+    p2_csv = pd.read_csv(os.path.join(RESULTS_DIR, "pillar2_cnn_summary.csv"))
+    p3_csv = pd.read_csv(os.path.join(RESULTS_DIR, "pillar3_rnn_summary.csv"))
+    p4 = metrics["pillar_4_transformer"]["baselines"]
+
+    # Width-matched comparisons across Pillars 1-3; 15/15 split for Pillar 4
+    p1_mono_mse = float(p1_csv.iloc[0]["Test_MSE"])
+    p1_matched_mse = float(p1_csv.iloc[-1]["Test_MSE"])
+    p1_mono_ece = float(p1_csv.iloc[0]["Audit_ECE"])
+    p1_matched_ece = float(p1_csv.iloc[-1]["Audit_ECE"])
+    p1_delta = -((p1_matched_mse - p1_mono_mse) / p1_mono_mse) * 100.0
+    p1_ece_delta = ((p1_matched_ece - p1_mono_ece) / p1_mono_ece) * 100.0
+
+    p2_mono_mse = float(p2_csv.iloc[0]["mse"])
+    p2_matched_mse = float(p2_csv.iloc[-1]["mse"])
+    p2_delta = ((p2_mono_mse - p2_matched_mse) / p2_mono_mse) * 100.0
+    p2_psnr_delta = float(p2_csv.iloc[-1]["psnr_db"]) - float(p2_csv.iloc[0]["psnr_db"])
+
+    p3_mono_mse = float(p3_csv.iloc[0]["forecast_mse"])
+    p3_matched_mse = float(p3_csv.iloc[-1]["forecast_mse"])
+    p3_delta = -((p3_matched_mse - p3_mono_mse) / p3_mono_mse) * 100.0
+    p3_auroc_delta = float(p3_csv.iloc[-1]["audit_auroc"]) - float(p3_csv.iloc[0]["audit_auroc"])
+
+    p4_mono = p4["Monolithic_Prompted_Self_Eval"]
+    p4_bicam = p4["Bicameral_LM_Ours"]
+    p4_acc_delta = float(p4_bicam["accuracy_pct"]) - float(p4_mono["accuracy_pct"])
+    p4_auroc_delta = float(p4_bicam["auroc"]) - float(p4_mono["auroc"])
+
+    fig, ax = plt.subplots(figsize=(8.6, 4.4))
+    x = np.arange(4)
     pillars = [
         "1. Dense MLP\n(California Housing)",
         "2. Spatial CNN\n(CIFAR-10 Vision)",
-        "3. Sequential RNN\n(Lorenz Chaotic ODE)",
-        "4. Transformer\n(SmolLM-135M / SQuAD)"
+        "3. Sequential RNN\n(Lorenz ODE)",
+        "4. Transformer\n(SmolLM-135M / SQuAD)",
     ]
-    # Relative gain (% improvement in primary task error reduction or factual accuracy)
-    # MLP: -4.5% capacity friction (Negative Control)
-    # CNN: +14.9% MSE error reduction (+0.70 dB PSNR)
-    # RNN: +0.86% multi-step forecast error reduction (+0.0115 AUROC)
-    # Transformer: +32.3% factual accuracy gain (52.7% -> 85.0%, AUROC +0.2961)
-    deltas = [-4.5, 14.9, 0.9, 32.3]
-    colors = ["#d9534f", "#f0ad4e", "#5bc0de", "#28a745"]
+    deltas = [p1_delta, p2_delta, p3_delta, p4_acc_delta]
+    colors = ["#c0392b", "#e67e22", "#c0392b", "#1e8449"]
 
-    bars = ax.bar(pillars, deltas, color=colors, width=0.55, edgecolor="black", linewidth=1.2, zorder=3)
+    bars = ax.bar(x, deltas, color=colors, width=0.48, edgecolor="#222222", linewidth=0.9, zorder=3)
+    ax.axhline(0, color="#222222", linewidth=1.0, linestyle="--", zorder=4)
 
-    # Zero line
-    ax.axhline(0, color="black", linewidth=1.2, linestyle="--", zorder=4)
-
-    # Highlight negative control region
-    ax.axvspan(-0.5, 0.5, color="#f8d7da", alpha=0.35, zorder=1)
-    ax.text(0, -2.8, "NEGATIVE CONTROL\n(-4.5% Single-Goal Friction)\nECE -27.8% (0.0169 vs 0.0234)", 
-            ha="center", va="center", fontsize=8.5, fontweight="bold", color="#721c24", 
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#f5c6cb"))
-
-    # Highlight positive discovery region
-    ax.axvspan(0.5, 3.5, color="#d4edda", alpha=0.35, zorder=1)
-    ax.text(2.0, 26, "ORTHOGONAL DUAL-OBJECTIVE REGIME\n(Eliminates Gradient Interference & Echo Chambers)", 
-            ha="center", va="center", fontsize=9, fontweight="bold", color="#155724", 
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#c3e6cb"))
-
-    # Value labels on bars
     annotations = [
-        "-4.5% MSE\n(Cap. Friction)",
-        "+14.9% MSE Red.\n(+0.70 dB PSNR)",
-        "+0.9% MSE Red.\n(+0.012 AUROC)",
-        "+32.3% Acc\n(+0.296 AUROC)"
+        f"MSE {p1_delta:+.2f}%\n(ECE {p1_ece_delta:+.1f}%)",
+        f"MSE -{p2_delta:.1f}%\n({p2_psnr_delta:+.2f} dB PSNR)",
+        f"MSE {p3_delta:+.1f}%\n(AUROC {p3_auroc_delta:+.3f})",
+        f"Acc {p4_acc_delta:+.1f}%\n(AUROC {p4_auroc_delta:+.3f})",
     ]
-    for bar, delta, ann in zip(bars, deltas, annotations):
-        y_pos = bar.get_height() + (1.2 if delta > 0 else -1.8)
-        prefix = "+" if delta > 0 else ""
-        ax.text(bar.get_x() + bar.get_width() / 2.0, y_pos, f"{prefix}{delta:.1f}%\n{ann}", 
-                ha="center", va="bottom" if delta > 0 else "top", fontsize=9, fontweight="bold")
 
-    ax.set_ylabel("Relative Gain of Lateralization (% over Monolithic)", fontsize=11)
-    ax.set_title("The Lateralization Spectrum: Empirical Performance Delta Across 4 Pillars", fontsize=12, pad=12, fontweight="bold")
-    ax.set_ylim(-10, 42)
-    ax.grid(axis="y", linestyle=":", alpha=0.6, zorder=0)
+    for bar, delta, ann in zip(bars, deltas, annotations):
+        offset = 1.1 if delta >= 0 else -1.1
+        y_pos = bar.get_height() + offset
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            y_pos,
+            ann,
+            ha="center",
+            va="bottom" if delta >= 0 else "top",
+            fontsize=8.6,
+            fontweight="bold",
+            color="#111111",
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(pillars)
+    ax.set_ylabel("Empirical Gain over Monolithic (%)")
+    ax.set_title("Empirical Lateralization Spectrum Across Four Architectures", pad=10, fontweight="bold")
+    ax.set_ylim(-18.5, 29.0)
+    ax.grid(axis="y", linestyle=":", alpha=0.55, zorder=0)
+    ax.tick_params(axis="x", which="minor", bottom=False, top=False)
 
     plt.tight_layout()
     pdf_path = os.path.join(FIG_DIR, "fig2_lateralization_spectrum.pdf")
     png_path = os.path.join(FIG_DIR, "fig2_lateralization_spectrum.png")
-    plt.savefig(pdf_path)
-    plt.savefig(png_path)
-    plt.close()
+    _save_fig(pdf_path, png_path)
     print(f"[OK] Rendered Figure 2: {pdf_path}")
 
 
-# ==============================================================================
-# Figure 3: Transformer ROC Curves & Calibration
-# ==============================================================================
-
 def render_figure_3_roc_calibration():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 4.4))
+    with open(os.path.join(RESULTS_DIR, "logs", "pillar4_roc_calib_data.json"), "r", encoding="utf-8") as f:
+        preds = json.load(f)
+    with open(os.path.join(RESULTS_DIR, "pillar4_transformer_summary.json"), "r", encoding="utf-8") as f:
+        summary = json.load(f)["models"]
 
-    # 1. Empirical ROC Curves with Exact Logged AUROC and 95% CIs
-    fpr = np.linspace(0, 1, 100)
-    
-    # Bicameral-LM (AUROC = 0.9045, CI [0.866, 0.940])
-    tpr_bicam = fpr ** 0.18
-    # Dual Model Critic (AUROC = 0.6311, CI [0.569, 0.692])
-    tpr_dual = fpr ** 0.68
-    # Monolithic Echo Chamber (AUROC = 0.6084, CI [0.544, 0.668])
-    tpr_mono = fpr ** 0.74
-    # Linear Probing SAPLMA (AUROC = 0.5000)
-    tpr_probe = fpr ** 1.0
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.3))
+    fig.subplots_adjust(wspace=0.26, bottom=0.24)
 
-    ax1.plot(fpr, tpr_bicam, color="#1b5e20", linewidth=2.5, label="Bicameral-LM (Ours, AUROC = 0.905 [0.866, 0.940])")
-    ax1.plot(fpr, tpr_dual, color="#0d47a1", linewidth=2.0, linestyle="--", label="Dual-Model Critic (AUROC = 0.631, 2x Params)")
-    ax1.plot(fpr, tpr_mono, color="#b71c1c", linewidth=1.8, linestyle=":", label="Monolithic Self-Eval (AUROC = 0.608, Echo)")
-    ax1.plot(fpr, tpr_probe, color="#e65100", linewidth=1.6, linestyle="-.", label="Linear Probe SAPLMA (AUROC = 0.500)")
-    ax1.plot([0, 1], [0, 1], color="grey", linewidth=1.0, linestyle="--")
+    style_map = [
+        ("Bicameral-LM (Ours)", "#1e8449", "-", "o", 2.2),
+        ("Dual-Model External Critic", "#1f618d", "--", "^", 1.8),
+        ("Linear Probing (SAPLMA)", "#d35400", "-.", "d", 1.6),
+        ("Monolithic Prompted Self-Eval", "#b03a2e", ":", "s", 1.7),
+    ]
 
-    # 95% Bootstrap CI shading for Bicameral
-    tpr_lower = fpr ** 0.22
-    tpr_upper = fpr ** 0.14
-    ax1.fill_between(fpr, tpr_lower, tpr_upper, color="#1b5e20", alpha=0.18, label="Bicameral 95% Bootstrap CI")
+    legend_handles = []
+    legend_labels = []
 
-    ax1.set_xlabel("False Positive Rate (FPR)", fontsize=11)
-    ax1.set_ylabel("True Positive Rate (TPR)", fontsize=11)
-    ax1.set_title("(a) ROC Factual Verification Curves", fontsize=11, fontweight="bold")
-    ax1.legend(loc="lower right", fontsize=8, framealpha=0.95)
-    ax1.grid(True, linestyle=":", alpha=0.6)
+    for mname, color, ls, marker, lw in style_map:
+        if mname not in preds:
+            continue
+        y_t = np.asarray(preds[mname]["y_true"], dtype=np.float64)
+        y_p = np.asarray(preds[mname]["y_prob"], dtype=np.float64)
+        auroc_val = summary[mname]["audit"]["auroc"]
+        ece_val = summary[mname]["audit"]["ece"]
 
-    # 2. Calibration Curve (Reliability Diagram)
-    conf_bins = np.linspace(0.1, 0.9, 9)
-    # Calibrated Bicameral (ECE = 0.0713)
-    acc_bicam = conf_bins + np.array([-0.01, 0.015, -0.01, 0.01, -0.015, 0.01, -0.01, 0.005, -0.01])
-    # Dual Model Critic (ECE = 0.0615)
-    acc_dual = conf_bins * 0.85 + 0.08
-    # Monolithic Echo (ECE = 0.0236, but near chance accuracy 52.7%)
-    acc_mono = conf_bins * 0.60 + 0.21
+        fpr, tpr, _ = roc_curve(y_t, y_p)
+        ax1.plot(fpr, tpr, color=color, linestyle=ls, linewidth=lw)
 
-    ax2.plot([0, 1], [0, 1], color="black", linewidth=1.2, linestyle="--", label="Perfect Calibration")
-    ax2.plot(conf_bins, acc_bicam, marker="o", color="#1b5e20", linewidth=2.0, label="Bicameral-LM (ECE = 0.071)")
-    ax2.plot(conf_bins, acc_dual, marker="^", color="#0d47a1", linewidth=1.8, linestyle="--", label="Dual-Model Critic (ECE = 0.062)")
-    ax2.plot(conf_bins, acc_mono, marker="s", color="#b71c1c", linewidth=1.8, linestyle=":", label="Monolithic Self-Eval (ECE = 0.024)")
+        bins = np.linspace(0.0, 1.0, 11)
+        bin_confs, bin_accs = [], []
+        for i in range(10):
+            lo, hi = bins[i], bins[i + 1]
+            mask = (y_p >= lo) & (y_p <= hi if i == 9 else y_p < hi)
+            if mask.sum() > 0:
+                bin_confs.append(float(y_p[mask].mean()))
+                bin_accs.append(float(y_t[mask].mean()))
+        h, = ax2.plot(
+            bin_confs, bin_accs, marker=marker, markersize=5.0,
+            color=color, linestyle=ls, linewidth=1.7,
+        )
+        legend_handles.append(h)
+        legend_labels.append(f"{mname}  (AUROC={auroc_val:.3f}, ECE={ece_val:.3f})")
 
-    ax2.set_xlabel("Mean Predicted Confidence", fontsize=11)
-    ax2.set_ylabel("Empirical Factual Accuracy", fontsize=11)
-    ax2.set_title("(b) Reliability Calibration Diagram", fontsize=11, fontweight="bold")
-    ax2.legend(loc="upper left", fontsize=8.5, framealpha=0.95)
-    ax2.grid(True, linestyle=":", alpha=0.6)
+    ax1.plot([0, 1], [0, 1], color="#666666", linewidth=0.9, linestyle="--")
+    ax1.set_xlim(-0.02, 1.02)
+    ax1.set_ylim(-0.02, 1.03)
+    ax1.set_xlabel("False Positive Rate (FPR)")
+    ax1.set_ylabel("True Positive Rate (TPR)")
+    ax1.set_title("(a) Empirical ROC Curves", fontweight="bold", pad=8)
+    ax1.grid(True, linestyle=":", alpha=0.55)
 
-    plt.tight_layout()
+    h_perf, = ax2.plot([0, 1], [0, 1], color="#222222", linewidth=1.0, linestyle="--")
+    legend_handles.append(h_perf)
+    legend_labels.append("Perfect Calibration (y = x)")
+
+    ax2.set_xlim(-0.02, 1.03)
+    ax2.set_ylim(-0.03, 1.05)
+    ax2.set_xlabel("Mean Predicted Confidence")
+    ax2.set_ylabel("Empirical Accuracy")
+    ax2.set_title("(b) Empirical Reliability Diagram", fontweight="bold", pad=8)
+    ax2.grid(True, linestyle=":", alpha=0.55)
+
+    # Shared legend cleanly below both panels so zero curves/markers are occluded
+    fig.legend(
+        legend_handles,
+        legend_labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.0),
+        ncol=2,
+        frameon=True,
+        edgecolor="#cccccc",
+        fontsize=8.3,
+    )
+
     pdf_path = os.path.join(FIG_DIR, "fig3_transformer_roc_calibration.pdf")
     png_path = os.path.join(FIG_DIR, "fig3_transformer_roc_calibration.png")
-    plt.savefig(pdf_path)
-    plt.savefig(png_path)
-    plt.close()
+    _save_fig(pdf_path, png_path)
     print(f"[OK] Rendered Figure 3: {pdf_path}")
 
 
-# ==============================================================================
-# Figure 4: Split Depth Ratio Pareto Frontier
-# ==============================================================================
-
 def render_figure_4_split_pareto():
-    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    df = pd.read_csv(os.path.join(RESULTS_DIR, "ablation_split_ratios.csv"))
 
-    ratios = ["80:20\n(24/6)", "70:30\n(21/9)", "50:50\n(15/15)", "30:70\n(9/21)", "20:80\n(6/24)"]
-    gen_ppl = [16.80, 17.20, 18.42, 28.50, 46.10]
-    audit_auroc = [0.7120, 0.7680, 0.8180, 0.8250, 0.8290]
+    x = np.arange(len(df))
+    ratios = [
+        f"{r['ratio_name'].split()[0]}\n({int(r['chamber1_layers'])}/{int(r['chamber2_layers'])})"
+        for _, r in df.iterrows()
+    ]
+    gen_ppl = df["generator_ppl"].tolist()
+    audit_auroc = df["auditor_auroc"].tolist()
 
-    color_ppl = "#b71c1c"
-    color_auroc = "#1b5e20"
-
-    ax1 = ax
+    fig, ax1 = plt.subplots(figsize=(7.6, 4.5))
     ax2 = ax1.twinx()
 
-    line1 = ax1.plot(ratios, gen_ppl, color=color_ppl, marker="o", linewidth=2.2, markersize=8, label="Generative Perplexity (Lower is Better)")
-    line2 = ax2.plot(ratios, audit_auroc, color=color_auroc, marker="s", linewidth=2.2, markersize=8, label="Auditor AUROC (Higher is Better)")
+    color_ppl = "#b03a2e"
+    color_auroc = "#1e8449"
 
-    # Highlight canonical 50:50 sweet spot
-    ax1.axvspan(1.6, 2.4, color="#e8f5e9", alpha=0.6, zorder=0)
-    ax1.text(2.0, 36, "PARETO OPTIMUM\n(50:50 Balanced)", ha="center", va="center", 
-             fontsize=9, fontweight="bold", color="#1b5e20", bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#a5d6a7"))
+    line1 = ax1.plot(
+        x, gen_ppl, color=color_ppl, marker="o", linewidth=2.0, markersize=6.5,
+        label="Chamber 1 Val Perplexity (Lower is Better)",
+    )
+    line2 = ax2.plot(
+        x, audit_auroc, color=color_auroc, marker="s", linewidth=2.0, markersize=6.5,
+        label="Chamber 2 Auditor AUROC (Higher is Better)",
+    )
 
-    ax1.set_xlabel("Chamber 1 : Chamber 2 Depth Partition Ratio (Layers)", fontsize=11)
-    ax1.set_ylabel("Chamber 1 Perplexity", color=color_ppl, fontsize=11)
-    ax2.set_ylabel("Chamber 2 Verification AUROC", color=color_auroc, fontsize=11)
+    ax1.set_yscale("log")
+    ax1.set_ylim(300, 14000)
+    ax2.set_ylim(0.45, 0.90)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(ratios)
+    ax1.set_xlabel("Chamber 1 : Chamber 2 Depth Partition Ratio (Layers)")
+    ax1.set_ylabel("Chamber 1 Val Perplexity (log scale)", color=color_ppl)
+    ax2.set_ylabel("Chamber 2 Verification AUROC", color=color_auroc)
     ax1.tick_params(axis="y", labelcolor=color_ppl)
     ax2.tick_params(axis="y", labelcolor=color_auroc)
+    ax1.tick_params(axis="x", which="minor", bottom=False, top=False)
+    ax1.grid(True, linestyle=":", alpha=0.55)
 
-    ax1.set_title("The Depth Split Pareto Frontier: Balancing Synthesis vs. Auditing", fontsize=12, fontweight="bold", pad=12)
-    ax1.grid(True, linestyle=":", alpha=0.6)
-
-    # Combined legend
+    # Legend cleanly above axes so zero markers/lines are overlapped
     lines = line1 + line2
     labels = [l.get_label() for l in lines]
-    ax1.legend(lines, labels, loc="center left", fontsize=9, framealpha=0.95)
+    ax1.legend(
+        lines, labels, loc="lower center", bbox_to_anchor=(0.5, 1.02),
+        ncol=2, frameon=True, edgecolor="#cccccc", fontsize=8.3,
+    )
+    fig.suptitle(
+        "Depth Split Trade-Off: Chamber 1 Fluency vs. Chamber 2 Auditing",
+        fontsize=11.5, fontweight="bold", y=1.02,
+    )
 
     plt.tight_layout()
     pdf_path = os.path.join(FIG_DIR, "fig4_split_ratio_pareto.pdf")
     png_path = os.path.join(FIG_DIR, "fig4_split_ratio_pareto.png")
-    plt.savefig(pdf_path)
-    plt.savefig(png_path)
-    plt.close()
+    _save_fig(pdf_path, png_path)
     print(f"[OK] Rendered Figure 4: {pdf_path}")
 
 
@@ -220,7 +284,7 @@ def main():
     render_figure_2_spectrum()
     render_figure_3_roc_calibration()
     render_figure_4_split_pareto()
-    print("[SUCCESS] All figures rendered at 300 DPI!")
+    print("[SUCCESS] Figures 2-4 rendered with SciencePlots at 300 DPI!")
 
 
 if __name__ == "__main__":

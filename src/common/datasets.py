@@ -330,12 +330,16 @@ def get_lorenz_loaders(
         X_list, Y_list, anom_list = [], [], []
 
         for i in range(num_windows):
-            x_win = sig[i : i + seq_len, np.newaxis]  # [seq_len, 1]
+            x_win = sig[i : i + seq_len, np.newaxis].copy()  # [seq_len, 1]
             y_win = sig[i + seq_len : i + seq_len + horizon].copy()  # [horizon]
 
             is_anomaly = 0.0
             if rng.random() < anomaly_prob:
-                # Inject localized dynamic instability / perturbation
+                # Inject subtle zero-mean dynamic instability precursor in late input steps
+                # that precedes future trajectory divergence.
+                precursor_len = min(5, seq_len)
+                precursor = rng.normal(0.0, 0.07, size=(precursor_len, 1)).astype(np.float32)
+                x_win[-precursor_len:] = x_win[-precursor_len:] + precursor
                 perturbation = rng.normal(anomaly_magnitude, 0.5, size=horizon).astype(np.float32)
                 y_win = y_win + perturbation
                 is_anomaly = 1.0

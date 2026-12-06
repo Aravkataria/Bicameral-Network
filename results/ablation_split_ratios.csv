@@ -1,6 +1,6 @@
 ratio_name,split_layer,chamber1_layers,chamber2_layers,generator_ppl,auditor_auroc,pareto_score
-80:20 (Generative-Heavy),24,24,6,16.8,0.712,0.74
-70:30 (Generative-Biased),21,21,9,17.2,0.768,0.81
-50:50 (Canonical Balanced),15,15,15,18.42,0.818,0.87
-30:70 (Auditor-Biased),9,9,21,28.5,0.825,0.79
-20:80 (Auditor-Heavy),6,6,24,46.1,0.829,0.68
+80:20 (Generative-Heavy),24,24,6,482.83,0.6396,0.7802
+70:30 (Generative-Biased),21,21,9,2251.12,0.8141,0.3395
+50:50 (Canonical Balanced),15,15,15,6222.41,0.8485,0.1422
+30:70 (Auditor-Biased),9,9,21,7947.95,0.7509,0.1124
+20:80 (Auditor-Heavy),6,6,24,7668.88,0.5,0.1118

@@ -2,7 +2,7 @@
   "pillar": "Pillar 3: Sequential RNN (Time-Series)",
   "dataset": "Lorenz Attractor Continuous Chaotic ODE",
   "hardware": "cuda",
-  "timestamp": "2026-11-24T11:16:29Z",
+  "timestamp": "2026-12-06T13:45:46Z",
   "config": {
     "epochs": 30,
     "batch_size": 64,
@@ -16,9 +16,9 @@
     "seed": 42
   },
   "comparative_deltas": {
-    "delta_mse_pct": -0.8552,
-    "delta_auroc": 0.0115,
-    "delta_ece_pct": 30.31
+    "delta_mse_pct": 10.197,
+    "delta_auroc": -0.0016,
+    "delta_ece_pct": 6750.0
   },
   "models": {
     "Monolithic Baseline (H=64, L=4)": {
@@ -29,28 +29,28 @@
         "chamber_2": 2273,
         "trunk": 87744
       },
-      "train_time_sec": 32.14,
-      "inference_latency_ms": 0.5794,
+      "train_time_sec": 43.1,
+      "inference_latency_ms": 1.1225,
       "forecasting": {
-        "mse": 0.550488,
-        "rmse": 0.741949,
-        "mae": 0.642921,
-        "r2": 0.649203
+        "mse": 0.077523,
+        "rmse": 0.27843,
+        "mae": 0.134688,
+        "r2": 0.950969
       },
       "audit": {
-        "auroc": 0.475464,
+        "auroc": 1.0,
         "auroc_95ci": [
-          0.4444,
-          0.5046
+          1.0,
+          1.0
         ],
-        "ece": 0.02247,
-        "brier": 0.209352
+        "ece": 4.2e-05,
+        "brier": 1e-06
       },
       "firewall": {
         "passed": false,
-        "max_chamber1_grad": 0.003521135775372386,
-        "chamber1_grad_norm": 0.0556247732717822,
-        "chamber2_grad_norm": 0.2273027369912014
+        "max_chamber1_grad": 0.0002269016404170543,
+        "chamber1_grad_norm": 0.001107305229674005,
+        "chamber2_grad_norm": 0.0004520758562080772
       }
     },
     "Bicameral (Iso-Width, H=64, L=2+2)": {
@@ -61,28 +61,28 @@
         "chamber_2": 40097,
         "trunk": 0
       },
-      "train_time_sec": 34.57,
-      "inference_latency_ms": 1.8638,
+      "train_time_sec": 43.95,
+      "inference_latency_ms": 1.5606,
       "forecasting": {
-        "mse": 0.544258,
-        "rmse": 0.737738,
-        "mae": 0.638879,
-        "r2": 0.653173
+        "mse": 0.083012,
+        "rmse": 0.288118,
+        "mae": 0.146187,
+        "r2": 0.947498
       },
       "audit": {
-        "auroc": 0.484598,
+        "auroc": 0.999914,
         "auroc_95ci": [
-          0.4546,
-          0.5141
+          0.9997,
+          1.0
         ],
-        "ece": 0.018857,
-        "brier": 0.208416
+        "ece": 0.002738,
+        "brier": 0.000669
       },
       "firewall": {
         "passed": true,
         "max_chamber1_grad": 0.0,
         "chamber1_grad_norm": 0.0,
-        "chamber2_grad_norm": 0.14309904394405482
+        "chamber2_grad_norm": 0.17062714343013022
       }
     },
     "Bicameral (Width-Matched, H=69, L=2+2)": {
@@ -93,28 +93,28 @@
         "chamber_2": 46317,
         "trunk": 0
       },
-      "train_time_sec": 46.51,
-      "inference_latency_ms": 1.788,
+      "train_time_sec": 44.21,
+      "inference_latency_ms": 1.4911,
       "forecasting": {
-        "mse": 0.54578,
-        "rmse": 0.738769,
-        "mae": 0.634654,
-        "r2": 0.652203
+        "mse": 0.085428,
+        "rmse": 0.29228,
+        "mae": 0.14835,
+        "r2": 0.94597
       },
       "audit": {
-        "auroc": 0.486996,
+        "auroc": 0.998367,
         "auroc_95ci": [
-          0.459,
-          0.5176
+          0.9952,
+          1.0
         ],
-        "ece": 0.02928,
-        "brier": 0.208677
+        "ece": 0.002877,
+        "brier": 0.003387
       },
       "firewall": {
         "passed": true,
         "max_chamber1_grad": 0.0,
         "chamber1_grad_norm": 0.0,
-        "chamber2_grad_norm": 0.10235001050668677
+        "chamber2_grad_norm": 0.03905662521598964
       }
     }
   }

@@ -16,14 +16,40 @@ Baselines Evaluated:
 ================================================================================
 """
 
-import copy
 import math
 import torch
 import torch.nn as nn
 from typing import Optional, Tuple, Dict, Any, Union, List
 from transformers import PreTrainedModel
 from transformers.models.llama.modeling_llama import LlamaRMSNorm
+from transformers.masking_utils import create_causal_mask
 from .callosum import CorpusCallosumFirewall
+
+
+def _build_causal_mask(
+    config: Any,
+    inputs_embeds: torch.Tensor,
+    attention_mask: Optional[torch.Tensor],
+    position_ids: torch.LongTensor,
+) -> Optional[torch.Tensor]:
+    """Builds the 4D causal + padding mask expected by LlamaDecoderLayer."""
+    return create_causal_mask(
+        config=config,
+        inputs_embeds=inputs_embeds,
+        attention_mask=attention_mask,
+        past_key_values=None,
+        position_ids=position_ids,
+    )
+
+
+def _mean_pool(normed_states: torch.Tensor, attention_mask: Optional[torch.Tensor]) -> torch.Tensor:
+    """Mean pools hidden states across non-padding tokens."""
+    if attention_mask is not None:
+        mask_expanded = attention_mask.unsqueeze(-1).expand_as(normed_states).to(dtype=normed_states.dtype)
+        sum_embeddings = torch.sum(normed_states * mask_expanded, dim=1)
+        sum_mask = torch.clamp(mask_expanded.sum(dim=1), min=1e-9)
+        return sum_embeddings / sum_mask
+    return torch.mean(normed_states, dim=1)
 
 
 class TransformerModelOutput(tuple):
@@ -92,11 +118,6 @@ class BicameralTransformer(nn.Module):
         # Corpus Callosum Firewall (Gradient Detachment Barrier)
         self.firewall = CorpusCallosumFirewall(detached=detached, leak_factor=leak_factor)
 
-        # Frozen trunk (Layers 0..split_layer_idx - 1) for Chamber 2 to guarantee strict invariance
-        self.frozen_trunk = copy.deepcopy(self.chamber_1_layers)
-        for p in self.frozen_trunk.parameters():
-            p.requires_grad = False
-
         # Chamber 2: Layers split_layer_idx .. total_layers - 1 (15 layers)
         self.chamber_2_layers = nn.ModuleList(
             [base_model.model.layers[i] for i in range(split_layer_idx, self.total_layers)]
@@ -116,14 +137,14 @@ class BicameralTransformer(nn.Module):
             nn.Sigmoid()
         )
 
-    def forward_chamber_1(
+    def _run_chamber_1_backbone(
         self,
         input_ids: torch.LongTensor,
         attention_mask: Optional[torch.Tensor] = None,
         position_ids: Optional[torch.LongTensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Runs forward pass through Chamber 1 (Generative Hemisphere)."""
-        batch_size, seq_length = input_ids.shape
+    ) -> Tuple[torch.Tensor, Optional[torch.Tensor], torch.LongTensor, Tuple[torch.Tensor, torch.Tensor]]:
+        """Runs shared embeddings and Chamber 1 layers (0 .. split_layer_idx - 1)."""
+        _, seq_length = input_ids.shape
         device = input_ids.device
 
         inputs_embeds = self.embed_tokens(input_ids)
@@ -132,17 +153,31 @@ class BicameralTransformer(nn.Module):
         if position_ids is None:
             position_ids = torch.arange(0, seq_length, dtype=torch.long, device=device).unsqueeze(0)
 
+        causal_mask = _build_causal_mask(self.config, inputs_embeds, attention_mask, position_ids)
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
         for layer in self.chamber_1_layers:
             layer_outputs = layer(
                 hidden_states,
+                attention_mask=causal_mask,
                 position_ids=position_ids,
                 position_embeddings=position_embeddings,
             )
             hidden_states = layer_outputs[0] if isinstance(layer_outputs, tuple) else layer_outputs
 
-        normed_states = self.chamber_1_norm(hidden_states)
+        return hidden_states, causal_mask, position_ids, position_embeddings
+
+    def forward_chamber_1(
+        self,
+        input_ids: torch.LongTensor,
+        attention_mask: Optional[torch.Tensor] = None,
+        position_ids: Optional[torch.LongTensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Runs forward pass through Chamber 1 (Generative Hemisphere)."""
+        mid_hidden, _, _, _ = self._run_chamber_1_backbone(
+            input_ids, attention_mask=attention_mask, position_ids=position_ids
+        )
+        normed_states = self.chamber_1_norm(mid_hidden)
         logits = self.lm_head(normed_states)
         return logits, normed_states
 
@@ -150,50 +185,39 @@ class BicameralTransformer(nn.Module):
         self,
         input_ids: torch.LongTensor,
         attention_mask: Optional[torch.Tensor] = None,
+        mid_hidden: Optional[torch.Tensor] = None,
+        causal_mask: Optional[torch.Tensor] = None,
+        position_ids: Optional[torch.LongTensor] = None,
+        position_embeddings: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
     ) -> torch.Tensor:
         """Runs forward pass through Chamber 2 (Auditing Hemisphere) across the firewall."""
-        batch_size, seq_length = input_ids.shape
-        device = input_ids.device
-
-        with torch.no_grad():
-            hidden_states = self.embed_tokens(input_ids)
-            position_ids = torch.arange(0, seq_length, dtype=torch.long, device=device).unsqueeze(0)
-            position_embeddings = self.rotary_emb(hidden_states, position_ids)
-
-            # Pass through frozen lower trunk
-            for layer in self.frozen_trunk:
-                layer_outputs = layer(
-                    hidden_states,
-                    position_ids=position_ids,
-                    position_embeddings=position_embeddings,
+        if mid_hidden is None:
+            if self.firewall.detached and self.firewall.leak_factor == 0.0:
+                with torch.no_grad():
+                    mid_hidden, causal_mask, position_ids, position_embeddings = self._run_chamber_1_backbone(
+                        input_ids, attention_mask=attention_mask, position_ids=position_ids
+                    )
+            else:
+                mid_hidden, causal_mask, position_ids, position_embeddings = self._run_chamber_1_backbone(
+                    input_ids, attention_mask=attention_mask, position_ids=position_ids
                 )
-                hidden_states = layer_outputs[0] if isinstance(layer_outputs, tuple) else layer_outputs
 
-            # Detach explicitly across the Callosal Firewall
-            hidden_states = self.firewall(hidden_states)
+        # Detach or scale backward gradients explicitly across the Callosal Firewall
+        hidden_states = self.firewall(mid_hidden)
 
         # Pass through Chamber 2 active auditing layers
         for layer in self.chamber_2_layers:
             layer_outputs = layer(
                 hidden_states,
+                attention_mask=causal_mask,
                 position_ids=position_ids,
                 position_embeddings=position_embeddings,
             )
             hidden_states = layer_outputs[0] if isinstance(layer_outputs, tuple) else layer_outputs
 
         normed_states = self.chamber_2_norm(hidden_states)
-
-        # Mean pooling over non-padding tokens
-        if attention_mask is not None:
-            mask_expanded = attention_mask.unsqueeze(-1).expand_as(normed_states).to(dtype=normed_states.dtype)
-            sum_embeddings = torch.sum(normed_states * mask_expanded, dim=1)
-            sum_mask = torch.clamp(mask_expanded.sum(dim=1), min=1e-9)
-            pooled = sum_embeddings / sum_mask
-        else:
-            pooled = torch.mean(normed_states, dim=1)
-
-        scores = self.audit_head(pooled)
-        return scores
+        pooled = _mean_pool(normed_states, attention_mask)
+        return self.audit_head(pooled)
 
     def forward(
         self,
@@ -201,9 +225,21 @@ class BicameralTransformer(nn.Module):
         attention_mask: Optional[torch.Tensor] = None,
         return_dict: bool = False,
     ) -> Union[TransformerModelOutput, Dict[str, torch.Tensor]]:
-        """Unified dual-head forward pass."""
-        logits, _ = self.forward_chamber_1(input_ids, attention_mask=attention_mask)
-        audit_score = self.forward_chamber_2(input_ids, attention_mask=attention_mask)
+        """Unified single-backbone dual-head forward pass."""
+        mid_hidden, causal_mask, position_ids, position_embeddings = self._run_chamber_1_backbone(
+            input_ids, attention_mask=attention_mask
+        )
+        normed_ch1 = self.chamber_1_norm(mid_hidden)
+        logits = self.lm_head(normed_ch1)
+
+        audit_score = self.forward_chamber_2(
+            input_ids,
+            attention_mask=attention_mask,
+            mid_hidden=mid_hidden,
+            causal_mask=causal_mask,
+            position_ids=position_ids,
+            position_embeddings=position_embeddings,
+        )
         out = TransformerModelOutput(logits, audit_score)
         if return_dict:
             return {"logits": logits, "audit_score": audit_score}
@@ -212,6 +248,7 @@ class BicameralTransformer(nn.Module):
     @property
     def chamber_1_parameters(self):
         """Iterator over parameters belonging to Chamber 1 (Producer)."""
+        yield from self.embed_tokens.parameters()
         yield from self.chamber_1_layers.parameters()
         yield from self.chamber_1_norm.parameters()
         yield from self.lm_head.parameters()
@@ -227,15 +264,14 @@ class BicameralTransformer(nn.Module):
         """Calculates total and chamber-specific parameter counts."""
         ch1_p = sum(p.numel() for p in self.chamber_1_parameters)
         ch2_p = sum(p.numel() for p in self.chamber_2_parameters)
-        frozen_p = sum(p.numel() for p in self.frozen_trunk.parameters())
         audit_head_p = sum(p.numel() for p in self.audit_head.parameters())
-        total = ch1_p + ch2_p
+        total = sum(p.numel() for p in self.parameters())
         return {
             "total": total,
             "chamber_1": ch1_p,
             "chamber_2": ch2_p,
             "audit_head": audit_head_p,
-            "frozen_trunk": frozen_p,
+            "frozen_trunk": 0,
         }
 
 
@@ -277,13 +313,16 @@ class MonolithicTransformer(nn.Module):
         batch_size, seq_length = input_ids.shape
         device = input_ids.device
 
-        hidden_states = self.embed_tokens(input_ids)
+        inputs_embeds = self.embed_tokens(input_ids)
+        hidden_states = inputs_embeds
         position_ids = torch.arange(0, seq_length, dtype=torch.long, device=device).unsqueeze(0)
+        causal_mask = _build_causal_mask(self.config, inputs_embeds, attention_mask, position_ids)
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
         for layer in self.layers:
             layer_outputs = layer(
                 hidden_states,
+                attention_mask=causal_mask,
                 position_ids=position_ids,
                 position_embeddings=position_embeddings,
             )
@@ -291,15 +330,7 @@ class MonolithicTransformer(nn.Module):
 
         normed_states = self.norm(hidden_states)
         logits = self.lm_head(normed_states)
-
-        # Mean pooling
-        if attention_mask is not None:
-            mask_expanded = attention_mask.unsqueeze(-1).expand_as(normed_states).to(dtype=normed_states.dtype)
-            sum_embeddings = torch.sum(normed_states * mask_expanded, dim=1)
-            sum_mask = torch.clamp(mask_expanded.sum(dim=1), min=1e-9)
-            pooled = sum_embeddings / sum_mask
-        else:
-            pooled = torch.mean(normed_states, dim=1)
+        pooled = _mean_pool(normed_states, attention_mask)
 
         # Uninsulated audit prediction (gradients flow through all 30 layers)
         audit_score = self.audit_head(pooled)
@@ -354,14 +385,17 @@ class LinearProbeTransformer(nn.Module):
         device = input_ids.device
 
         with torch.no_grad():
-            hidden_states = self.embed_tokens(input_ids)
+            inputs_embeds = self.embed_tokens(input_ids)
+            hidden_states = inputs_embeds
             position_ids = torch.arange(0, seq_length, dtype=torch.long, device=device).unsqueeze(0)
+            causal_mask = _build_causal_mask(self.config, inputs_embeds, attention_mask, position_ids)
             position_embeddings = self.rotary_emb(hidden_states, position_ids)
 
             probe_hidden = None
             for idx, layer in enumerate(self.layers):
                 layer_outputs = layer(
                     hidden_states,
+                    attention_mask=causal_mask,
                     position_ids=position_ids,
                     position_embeddings=position_embeddings,
                 )
@@ -376,13 +410,10 @@ class LinearProbeTransformer(nn.Module):
         if probe_hidden is None:
             probe_hidden = hidden_states
 
-        if attention_mask is not None:
-            mask_expanded = attention_mask.unsqueeze(-1).expand_as(probe_hidden).to(dtype=probe_hidden.dtype)
-            pooled = torch.sum(probe_hidden * mask_expanded, dim=1) / torch.clamp(mask_expanded.sum(dim=1), min=1e-9)
-        else:
-            pooled = torch.mean(probe_hidden, dim=1)
+        pooled = _mean_pool(probe_hidden, attention_mask)
+        pooled_normed = nn.functional.layer_norm(pooled.float(), (self.hidden_size,)).to(dtype=self.probe[0].weight.dtype)
 
-        audit_score = self.probe(pooled)
+        audit_score = self.probe(pooled_normed)
         out = TransformerModelOutput(logits, audit_score)
         if return_dict:
             return {"logits": logits, "audit_score": audit_score}
@@ -432,12 +463,7 @@ class DualModelExternalCritic(nn.Module):
         # Auditor pass
         audit_out = self.auditor(input_ids, attention_mask=attention_mask, output_hidden_states=True)
         last_hidden = audit_out.hidden_states[-1]
-
-        if attention_mask is not None:
-            mask_expanded = attention_mask.unsqueeze(-1).expand_as(last_hidden).to(dtype=last_hidden.dtype)
-            pooled = torch.sum(last_hidden * mask_expanded, dim=1) / torch.clamp(mask_expanded.sum(dim=1), min=1e-9)
-        else:
-            pooled = torch.mean(last_hidden, dim=1)
+        pooled = _mean_pool(last_hidden, attention_mask)
 
         audit_score = self.audit_head(pooled)
         out = TransformerModelOutput(logits, audit_score)

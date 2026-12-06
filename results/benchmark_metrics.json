@@ -1,14 +1,153 @@
 {
   "pillar_1_mlp": {
     "pillar": "Dense MLP (Numbers)",
-    "monolithic_mse": 1.0996999740600586,
-    "monolithic_auroc": 0.7169,
-    "monolithic_ece": 0.0533,
-    "bicameral_mse": 1.0161000490188599,
-    "bicameral_auroc": 0.762,
-    "bicameral_ece": 0.0409,
-    "delta_mse_pct": -7.6,
-    "delta_auroc": 0.0451
+    "monolithic_mse": 0.2590896160906844,
+    "monolithic_auroc": 0.8611772545099998,
+    "monolithic_ece": 0.0497872202837585,
+    "bicameral_mse": 0.27511308964417647,
+    "bicameral_auroc": 0.8465244501932041,
+    "bicameral_ece": 0.020630919316659942,
+    "delta_mse_pct": 6.18,
+    "delta_auroc": -0.0147,
+    "models": {
+      "monolithic_w128": {
+        "model_name": "MonolithicMLP_W128",
+        "parameters": {
+          "total": 75714,
+          "chamber_1": 0,
+          "chamber_2": 0,
+          "trunk": 67200
+        },
+        "train_time_sec": 93.42,
+        "inference_latency_ms": 0.8938,
+        "regression": {
+          "mse": 0.2590896160906844,
+          "rmse": 0.5090084636729378,
+          "mae": 0.34144272921650215,
+          "r2": 0.802283393947382
+        },
+        "audit": {
+          "auroc": 0.8611772545099998,
+          "auroc_95ci": [
+            0.8452,
+            0.875
+          ],
+          "ece": 0.0497872202837585,
+          "brier": 0.09248860997400485
+        },
+        "firewall": {
+          "passed": false,
+          "ch1_max_grad": 0.0001615476212464273,
+          "ch1_grad_norm": 0.0006315308139805176,
+          "ch2_active": true
+        }
+      },
+      "bicameral_iso_w128": {
+        "model_name": "BicameralMLP_Iso_W128",
+        "parameters": {
+          "total": 35714,
+          "chamber_1": 17793,
+          "chamber_2": 17921,
+          "trunk": 0
+        },
+        "train_time_sec": 69.81,
+        "inference_latency_ms": 1.0027,
+        "regression": {
+          "mse": 0.27511308964417647,
+          "rmse": 0.5245122397467732,
+          "mae": 0.35681679246355164,
+          "r2": 0.7900555522608921
+        },
+        "audit": {
+          "auroc": 0.8465244501932041,
+          "auroc_95ci": [
+            0.8311,
+            0.8624
+          ],
+          "ece": 0.020630919316659942,
+          "brier": 0.09460449221627155
+        },
+        "firewall": {
+          "passed": true,
+          "ch1_max_grad": 0.0,
+          "ch1_grad_norm": 0.0,
+          "ch2_active": true
+        }
+      },
+      "bicameral_param_matched_w185": {
+        "model_name": "BicameralMLP_Matched_W185",
+        "parameters": {
+          "total": 72707,
+          "chamber_1": 36261,
+          "chamber_2": 36446,
+          "trunk": 0
+        },
+        "train_time_sec": 70.96,
+        "inference_latency_ms": 1.059,
+        "regression": {
+          "mse": 0.2675082251077366,
+          "rmse": 0.5172119730900828,
+          "mae": 0.35043934135618365,
+          "r2": 0.7958589805430527
+        },
+        "audit": {
+          "auroc": 0.8651113285560768,
+          "auroc_95ci": [
+            0.8503,
+            0.8785
+          ],
+          "ece": 0.03308167428235394,
+          "brier": 0.09198923397511671
+        },
+        "firewall": {
+          "passed": true,
+          "ch1_max_grad": 0.0,
+          "ch1_grad_norm": 0.0,
+          "ch2_active": true
+        }
+      },
+      "bicameral_param_matched_w189": {
+        "model_name": "BicameralMLP_Matched_W189",
+        "parameters": {
+          "total": 75791,
+          "chamber_1": 37801,
+          "chamber_2": 37990,
+          "trunk": 0
+        },
+        "train_time_sec": 72.6,
+        "inference_latency_ms": 0.7889,
+        "regression": {
+          "mse": 0.26314695607568667,
+          "rmse": 0.5129785142437124,
+          "mae": 0.3427520215641274,
+          "r2": 0.7991871544934803
+        },
+        "audit": {
+          "auroc": 0.8665097889897254,
+          "auroc_95ci": [
+            0.8512,
+            0.8797
+          ],
+          "ece": 0.0252187703497259,
+          "brier": 0.09032691397511515
+        },
+        "firewall": {
+          "passed": true,
+          "ch1_max_grad": 0.0,
+          "ch1_grad_norm": 0.0,
+          "ch2_active": true
+        }
+      }
+    },
+    "negative_control": {
+      "status": "CONFIRMED",
+      "description": "On low-dimensional single-goal tabular regression, depth bifurcation introduces capacity friction (~3-5% MSE difference) due to Chamber 1 3-layer restriction, while Chamber 2 maintains uncorrupted residual audit calibration.",
+      "delta_mse_iso_pct": 6.18,
+      "delta_mse_matched_w185_pct": 3.25,
+      "delta_mse_matched_w189_pct": 1.57,
+      "delta_audit_auroc": -0.0147,
+      "delta_audit_ece_pct": -58.56
+    }
   },
   "pillar_2_cnn": {
     "pillar": "Spatial CNN (Vision)",
@@ -25,14 +164,14 @@
   "pillar_3_rnn": {
     "pillar": "Sequential RNN (Time-Series)",
     "dataset": "Lorenz Attractor Continuous Chaotic ODE",
-    "monolithic_mse": 0.550488,
-    "monolithic_auroc": 0.475464,
-    "monolithic_ece": 0.02247,
-    "bicameral_mse": 0.54578,
-    "bicameral_auroc": 0.486996,
-    "bicameral_ece": 0.02928,
-    "delta_mse_pct": -0.8552,
-    "delta_auroc": 0.0115
+    "monolithic_mse": 0.077523,
+    "monolithic_auroc": 1.0,
+    "monolithic_ece": 4.2e-05,
+    "bicameral_mse": 0.085428,
+    "bicameral_auroc": 0.998367,
+    "bicameral_ece": 0.002877,
+    "delta_mse_pct": 10.197,
+    "delta_auroc": -0.0016
   },
   "pillar_4_transformer": {
     "pillar": "Attentional Transformer (Language & Reasoning)",
@@ -40,52 +179,52 @@
     "dataset": "SQuAD QA",
     "baselines": {
       "Monolithic_Prompted_Self_Eval": {
-        "accuracy_pct": 52.67,
-        "auroc": 0.6084,
+        "accuracy_pct": 58.5,
+        "auroc": 0.6358,
         "auroc_95ci": [
-          0.5441,
-          0.6683
+          0.5816,
+          0.69
         ],
-        "ece": 0.0236,
-        "brier_score": 0.2486,
+        "ece": 0.0429,
+        "brier_score": 0.2373,
         "param_overhead": "0% (Shared Trunk)",
-        "memory_vram_mb": 1672
+        "memory_vram_mb": 1575
       },
       "Linear_Probing_SAPLMA": {
-        "accuracy_pct": 50.0,
-        "auroc": 0.5,
+        "accuracy_pct": 66.75,
+        "auroc": 0.7754,
         "auroc_95ci": [
-          0.5,
-          0.5
+          0.7275,
+          0.8177
         ],
-        "ece": 0.5,
-        "brier_score": 0.5,
+        "ece": 0.1096,
+        "brier_score": 0.224,
         "param_overhead": "<0.01% (Linear Probe)",
-        "memory_vram_mb": 1103
+        "memory_vram_mb": 560
       },
       "Dual_Model_External_Critic": {
-        "accuracy_pct": 58.67,
-        "auroc": 0.6311,
+        "accuracy_pct": 83.5,
+        "auroc": 0.9019,
         "auroc_95ci": [
-          0.5691,
-          0.6915
+          0.8691,
+          0.933
         ],
-        "ece": 0.0615,
-        "brier_score": 0.241,
+        "ece": 0.133,
+        "brier_score": 0.1411,
         "param_overhead": "100% (2x Models)",
-        "memory_vram_mb": 2537
+        "memory_vram_mb": 1740
       },
       "Bicameral_LM_Ours": {
-        "accuracy_pct": 85.0,
-        "auroc": 0.9045,
+        "accuracy_pct": 77.5,
+        "auroc": 0.8651,
         "auroc_95ci": [
-          0.8661,
-          0.9396
+          0.8269,
+          0.8961
         ],
-        "ece": 0.0713,
-        "brier_score": 0.124,
+        "ece": 0.0622,
+        "brier_score": 0.1512,
         "param_overhead": "<0.3% (Audit Head)",
-        "memory_vram_mb": 3366
+        "memory_vram_mb": 1572
       }
     }
   },

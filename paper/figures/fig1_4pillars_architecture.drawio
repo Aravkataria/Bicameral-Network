@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net" modified="2026-12-06T20:16:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="bicameral-fig1" name="Bicameral Architecture">
+    <mxGraphModel dx="1200" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="520" math="1" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="mono-bg" value="&lt;b&gt;MONOLITHIC MULTI-TASK NETWORK&lt;/b&gt;&lt;br&gt;&lt;i&gt;Shared Backpropagation (Epistemic Echo Chamber)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5f5;strokeColor=#dc2626;strokeWidth=2;dashed=1;verticalAlign=top;spacingTop=10;fontColor=#7f1d1d;fontFamily=Times New Roman;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="24" y="20" width="440" height="425" as="geometry"/>
+        </mxCell>
+        <mxCell id="mono-prod" value="&lt;b&gt;Task 1: Producer&lt;/b&gt;&lt;br&gt;Candidate Draft $\hat{y}$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#16a34a;fontColor=#14532d;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="64" y="96" width="160" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="mono-aud" value="&lt;b&gt;Task 2: Auditor&lt;/b&gt;&lt;br&gt;Audit Score $s \in [0,1]$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;fontColor=#7f1d1d;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="264" y="96" width="160" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="mono-trunk" value="&lt;b&gt;Shared Backbone (Layers $1 \dots L$)&lt;/b&gt;&lt;br&gt;Unified Parameters $\Theta$&lt;hr&gt;Joint Update: $\nabla \mathcal{L}_{\mathrm{gen}} + \alpha \nabla \mathcal{L}_{\mathrm{audit}}$&lt;br&gt;&lt;b&gt;Gradient Conflict: $\langle \mathbf{g}_1, \mathbf{g}_2 \rangle &lt; 0$&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#991b1b;fontColor=#7f1d1d;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="74" y="196" width="340" height="142" as="geometry"/>
+        </mxCell>
+        <mxCell id="mono-in" value="&lt;b&gt;Input $x$&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f4f6;strokeColor=#4b5563;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="200" y="394" width="88" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-bg" value="&lt;b&gt;BICAMERAL DEPTH LATERALIZATION&lt;/b&gt;&lt;br&gt;&lt;i&gt;Functional Lateralization with Digital Corpus Callosum Firewall&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3fbf6;strokeColor=#16a34a;strokeWidth=2;verticalAlign=top;spacingTop=10;fontColor=#14532d;fontFamily=Times New Roman;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="492" y="20" width="644" height="425" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-prod" value="&lt;b&gt;Producer Output&lt;/b&gt;&lt;br&gt;Candidate Draft $\hat{y}$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfdf5;strokeColor=#16a34a;fontColor=#14532d;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="526" y="96" width="176" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-aud" value="&lt;b&gt;Verified Output&lt;/b&gt;&lt;br&gt;Audit Score $s(x,\hat{y}) \in [0,1]$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfeff;strokeColor=#0891b2;fontColor=#164e63;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="928" y="96" width="184" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-ch1" value="&lt;b&gt;CHAMBER 1&lt;/b&gt;&lt;br&gt;Producer Trunk&lt;br&gt;(Layers $1 \dots L_{\mathrm{split}}$)&lt;hr&gt;Role: Synthesis&lt;br&gt;Receives: $\nabla_{\theta_1} \mathcal{L}_{\mathrm{gen}}$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontColor=#14532d;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="518" y="196" width="192" height="142" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-fw" value="&lt;b&gt;CORPUS CALLOSUM&lt;/b&gt;&lt;hr&gt;&lt;code&gt;stop_gradient(h)&lt;/code&gt;&lt;br&gt;&lt;b&gt;$\nabla_{\theta_1} \mathcal{L}_{\mathrm{audit}} \equiv \mathbf{0}$&lt;/b&gt;&lt;br&gt;Backward Barrier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;dashed=1;fontColor=#78350f;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="752" y="188" width="134" height="158" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-ch2" value="&lt;b&gt;CHAMBER 2&lt;/b&gt;&lt;br&gt;Auditor Trunk&lt;br&gt;(Layers $L_{\mathrm{split}}+1 \dots L$)&lt;hr&gt;Role: Verification&lt;br&gt;Receives: $\nabla_{\theta_2} \mathcal{L}_{\mathrm{audit}}$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0e7490;fontColor=#164e63;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="928" y="196" width="184" height="142" as="geometry"/>
+        </mxCell>
+        <mxCell id="bic-in" value="&lt;b&gt;Input $x$&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3f4f6;strokeColor=#4b5563;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="570" y="394" width="88" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer" value="&lt;b&gt;Evaluated Across Four Canonical Pillars: [1] Dense MLP (Tabular) | [2] Spatial CNN (Vision) | [3] Sequential RNN (Chaotic ODE) | [4] Attentional Transformer (Language)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;fontColor=#1f2937;fontFamily=Times New Roman;" vertex="1" parent="1">
+          <mxGeometry x="24" y="460" width="1112" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
