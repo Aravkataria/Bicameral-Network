@@ -3,7 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)]()
 [![PyTorch: 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-red.svg)]()
-[![Status: Conference Ready](https://img.shields.io/badge/Paper-ICML%20%2F%20ICLR%20Submission-orange.svg)]()
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24899146.svg)](https://doi.org/10.5281/zenodo.24899146)
+[![Preprint PDF](https://img.shields.io/badge/Paper-PDF-informational.svg)](paper/main.pdf)
 
 > **"Throughout deep learning history, housing a Producer and an Internal Judge (Actor-Critic in RL, Generator-Discriminator in GANs, Drafter-Verifier in Speculative Decoding) has always demanded two separate neural networks ($2\times$ memory, $2\times$ parameters). Bicameral Networks introduces the universal cure: by lateralizing the physical depth of a single model and insulating the boundary with a Digital Corpus Callosum gradient firewall ($\nabla_{\theta_{\text{audit}}} \mathcal{L}_{\text{gen}} \equiv \mathbf{0}$), any deep neural network can house both the Producer and the Internal Judge within a single memory footprint."**
 
@@ -78,13 +79,17 @@ latexmk -pdf main.tex
 
 ---
 
-## 📄 Citation
+## 📄 Preprint & Citation
+
+The preprint is available in [`paper/main.pdf`](paper/main.pdf) and archived on Zenodo at [`https://doi.org/10.5281/zenodo.24899146`](https://doi.org/10.5281/zenodo.24899146).
 
 ```bibtex
-@article{kataria2026bicameral,
-  title={Bicameral Networks: Hemispheric Depth Lateralization Across the Deep Learning Canon},
+@misc{kataria2026bicameral,
+  title={Bicameral Networks: Hemispheric Depth Lateralization Across Four Neural Architectures},
   author={Kataria, Arav},
-  journal={arXiv preprint},
-  year={2026}
+  year={2026},
+  publisher={Zenodo},
+  doi={10.5281/zenodo.24899146},
+  url={https://doi.org/10.5281/zenodo.24899146}
 }
 ```
